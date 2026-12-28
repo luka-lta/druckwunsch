@@ -1,4 +1,5 @@
 import type { PrinterState } from '../../shared/api';
+import { mergeAms, mergeExternalTray, mergeVirtualSlots } from './AmsMerge';
 import { parseAmsTrays, type AmsTray } from './AmsTray';
 
 // Bambu-Drucker senden nach einem "pushall" den vollständigen Zustand, danach oft nur geänderte Felder.
@@ -38,7 +39,13 @@ export function mergeReport(previous: RawPrintFields, report: unknown): RawPrint
   if (typeof report !== 'object' || report === null) return previous;
   const print = (report as Record<string, unknown>).print;
   if (typeof print !== 'object' || print === null) return previous;
-  return { ...previous, ...(print as Record<string, unknown>) };
+
+  const fields = print as Record<string, unknown>;
+  const merged: Record<string, unknown> = { ...previous, ...fields };
+  if ('ams' in fields) merged.ams = mergeAms(previous.ams, fields.ams);
+  if ('vir_slot' in fields) merged.vir_slot = mergeVirtualSlots(previous.vir_slot, fields.vir_slot);
+  if ('vt_tray' in fields) merged.vt_tray = mergeExternalTray(previous.vt_tray, fields.vt_tray);
+  return merged;
 }
 
 export function toPrinterStatus(raw: RawPrintFields, isConnected: boolean, updatedAt: Date | null): PrinterStatus {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { CalendarIcon, ExternalLinkIcon, HashIcon, Link2Icon, PaletteIcon, UserIcon, WeightIcon } from 'lucide-react';
+import { ExternalLinkIcon } from 'lucide-react';
 import type { PrintRequestResponse } from '../../shared/api';
+import { toColorLabel } from '../../shared/requestColors';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -9,12 +10,13 @@ import { ModelThumbnail } from './ModelThumbnail';
 import { StatusBadge } from './StatusBadge';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' });
 
 interface Props {
   request: PrintRequestResponse;
   isRequesterVisible: boolean;
-  /** Kompakte Darstellung mit Bild oben, für schmale Board-Spalten */
-  isStacked?: boolean;
+  /** Kompakte Darstellung mit kleinem Vorschaubild, damit viele Wünsche in eine Board-Spalte passen */
+  isCompact?: boolean;
   actions?: ReactNode;
   /** Zusätzliche Hinweise unter den Metadaten, z.B. ob die Farbe im AMS steckt */
   badges?: ReactNode;
@@ -27,86 +29,85 @@ export interface LiveProgress {
   readonly remainingMinutes: number | null;
 }
 
-export function RequestCard({ request, isRequesterVisible, isStacked = false, actions, badges, liveProgress }: Props) {
+/**
+ * Ein Wunsch als Zeile einer gruppierten Liste. Steht immer in einer RequestGroup, die Fläche und
+ * Rundung liefert; zwischen den Zeilen liegt eine Haarlinie, die erst hinter dem Vorschaubild beginnt.
+ */
+export function RequestCard({ request, isRequesterVisible, isCompact = false, actions, badges, liveProgress }: Props) {
+  const colorLabel = toColorLabel(request.colors);
+  const meta = [
+    isRequesterVisible ? request.requesterName : null,
+    `${request.quantity} Stück`,
+    (isCompact ? SHORT_DATE_FORMAT : DATE_FORMAT).format(new Date(request.createdAt)),
+  ].filter((part): part is string => part !== null);
+  const details = [
+    request.printJobName !== null && request.status === 'printing' ? request.printJobName : null,
+    request.filamentGrams !== null ? `≈ ${request.filamentGrams} g Filament` : null,
+  ].filter((part): part is string => part !== null);
+
   return (
-    <Card size="sm" className={cn('gap-0 p-0', isStacked ? 'flex-col' : 'flex-row')}>
+    <div
+      className={cn(
+        'relative flex items-start before:absolute before:top-0 before:right-0 before:h-px before:bg-border first:before:hidden',
+        isCompact ? 'gap-3 p-3 before:left-18' : 'gap-4 px-4 py-3.5 before:left-26',
+      )}
+    >
       <a
         href={request.url}
         target="_blank"
         rel="noreferrer noopener"
-        className={cn('shrink-0', isStacked ? 'aspect-[4/3] w-full' : 'size-24 sm:size-28')}
+        tabIndex={-1}
+        aria-hidden
+        className={cn('shrink-0', isCompact ? 'size-12' : 'size-18')}
       >
-        <ModelThumbnail imageUrl={request.imageUrl} className="size-full rounded-none" />
+        <ModelThumbnail imageUrl={request.imageUrl} sizes={isCompact ? '48px' : '72px'} className="size-full" />
       </a>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
-        <div className="flex items-start justify-between gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-start justify-between gap-3">
           <a
             href={request.url}
             target="_blank"
             rel="noreferrer noopener"
-            className="group/title inline-flex min-w-0 items-start gap-1 font-medium leading-snug hover:underline"
+            className="group/title inline-flex min-w-0 items-start gap-1 rounded-sm text-[0.9375rem] leading-snug font-semibold tracking-[-0.01em] outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/40"
           >
             <span className="line-clamp-2 break-words">{request.title}</span>
-            <ExternalLinkIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/title:opacity-100" />
+            <ExternalLinkIcon className="mt-1 size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/title:opacity-100 group-focus-visible/title:opacity-100" />
           </a>
-          <StatusBadge status={request.status} />
+          {/* Im Board steht der Status schon im Spaltenkopf */}
+          {!isCompact && <StatusBadge status={request.status} className="mt-0.5" />}
         </div>
 
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          {isRequesterVisible && (
-            <span className="inline-flex items-center gap-1 font-medium text-foreground">
-              <UserIcon className="size-3.5" /> {request.requesterName}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1">
-            <HashIcon className="size-3.5" /> {request.quantity}×
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <PaletteIcon className="size-3.5" /> {request.color === '' ? 'Farbe egal' : request.color}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <CalendarIcon className="size-3.5" /> {DATE_FORMAT.format(new Date(request.createdAt))}
-          </span>
-        </div>
-
-        {(request.filamentGrams !== null || (request.printJobName !== null && request.status === 'printing')) && (
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            {request.printJobName !== null && request.status === 'printing' && (
-              <span className="inline-flex min-w-0 items-center gap-1">
-                <Link2Icon className="size-3.5 shrink-0" />
-                <span className="truncate">{request.printJobName}</span>
-              </span>
-            )}
-            {request.filamentGrams !== null && (
-              <span className="inline-flex items-center gap-1">
-                <WeightIcon className="size-3.5" /> ≈ {request.filamentGrams} g Filament
-              </span>
-            )}
-          </div>
-        )}
+        <p className="text-[0.8125rem] text-muted-foreground">{meta.join(' · ')}</p>
+        <p className="line-clamp-2 text-[0.8125rem] break-words text-muted-foreground">
+          {colorLabel === '' ? 'Farbe egal' : colorLabel}
+        </p>
+        {details.length > 0 && <p className="truncate text-[0.8125rem] text-muted-foreground">{details.join(' · ')}</p>}
 
         {liveProgress !== undefined && liveProgress !== null && (
-          <div className="flex flex-col gap-1">
-            <Progress value={liveProgress.percent} className="h-1.5" />
-            <span className="text-xs text-muted-foreground tabular-nums">
+          <div className="mt-1.5 flex flex-col gap-1.5">
+            <Progress value={liveProgress.percent} />
+            <span className="text-[0.8125rem] text-muted-foreground tabular-nums">
               {liveProgress.percent} %
               {liveProgress.remainingMinutes !== null && ` · noch ${formatMinutes(liveProgress.remainingMinutes)}`}
             </span>
           </div>
         )}
 
-        {badges !== undefined && <div className="flex flex-wrap gap-1.5">{badges}</div>}
+        {badges !== undefined && <div className="mt-1 flex flex-wrap gap-1.5">{badges}</div>}
 
         {request.note !== '' && (
-          <p className="rounded-md bg-muted/60 px-2 py-1.5 text-xs break-words text-muted-foreground">
-            {request.note}
+          <p
+            title={isCompact ? request.note : undefined}
+            className={cn('mt-1 text-[0.8125rem] break-words text-foreground/80', isCompact && 'line-clamp-2')}
+          >
+            „{request.note}“
           </p>
         )}
 
-        {actions !== undefined && <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">{actions}</div>}
+        {actions !== undefined && <div className="mt-2 flex flex-wrap items-center gap-1.5">{actions}</div>}
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -120,15 +121,20 @@ function formatMinutes(minutes: number): string {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
+/** Gruppierte Fläche für mehrere Wünsche, wie eine Inset-Liste in iOS */
+export function RequestGroup({ children, className }: { children: ReactNode; className?: string }) {
+  return <Card className={cn('gap-0 py-0', className)}>{children}</Card>;
+}
+
 export function RequestCardSkeleton() {
   return (
-    <Card size="sm" className="flex-row gap-0 p-0">
-      <Skeleton className="size-24 shrink-0 rounded-none sm:size-28" />
-      <div className="flex flex-1 flex-col gap-2 p-3">
+    <div className="flex items-start gap-3 p-3">
+      <Skeleton className="size-12 shrink-0 rounded-lg" />
+      <div className="flex flex-1 flex-col gap-2 pt-0.5">
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-3 w-1/2" />
         <Skeleton className="h-3 w-1/3" />
       </div>
-    </Card>
+    </div>
   );
 }

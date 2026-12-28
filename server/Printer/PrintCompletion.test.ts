@@ -23,7 +23,7 @@ describe('completePrintOnFinish', () => {
 
     createRequest = () => printRequests.createPrintRequest(
       user.id,
-      { link, title: null, color: '', quantity: 1, note: '', isSaved: false },
+      { link, title: null, colors: [''], quantity: 1, note: '', isSaved: false },
       { title: 'Vase', imageUrl: null },
       NOW,
     );

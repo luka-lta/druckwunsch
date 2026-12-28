@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { PrintRequestStatus } from '../../../shared/api';
+import { toColorLabel } from '../../../shared/requestColors';
 import type { UserId } from '../../Auth/Session';
 import type { PrintJobId } from '../../Printer/PrintJob/PrintJobRepository';
 import type { ModelPreview } from '../ModelPreview';
@@ -15,7 +16,8 @@ export interface PrintRequest {
   readonly url: string;
   readonly title: string;
   readonly imageUrl: string | null;
-  readonly color: string;
+  /** Eine Farbe pro Filament; "" bedeutet "egal" */
+  readonly colors: readonly string[];
   readonly quantity: number;
   readonly note: string;
   readonly status: PrintRequestStatus;
@@ -33,12 +35,15 @@ export interface PrintRequest {
   readonly position: number | null;
 }
 
+/** Teil der Modell-Vorschau, der mit dem Wunsch gespeichert wird */
+export type StoredPreview = Pick<ModelPreview, 'title' | 'imageUrl'>;
+
 /** Status, ab denen ein Wunsch als gedruckt gilt */
 export const COMPLETED_STATUSES: readonly PrintRequestStatus[] = ['done', 'collected'];
 
 const SELECT_FIELDS = `
     SELECT p.id, p.user_id, u.name AS requester_name, p.model_id, p.url, p.title, p.image_url,
-        p.color, p.quantity, p.note, p.status, p.created_at, p.updated_at, p.completed_at,
+        p.color, p.colors, p.quantity, p.note, p.status, p.created_at, p.updated_at, p.completed_at,
         p.print_job_id, j.name AS print_job_name, p.is_urgent, p.position,
         j.filament_grams * p.quantity / NULLIF(
             (SELECT SUM(p2.quantity) FROM print_requests p2 WHERE p2.print_job_id = p.print_job_id), 0
@@ -74,13 +79,13 @@ export class PrintRequestRepository {
     return row === undefined ? null : toPrintRequest(row);
   }
 
-  createPrintRequest(userId: UserId, input: PrintRequestInput, preview: ModelPreview, now: Date): PrintRequestId {
+  createPrintRequest(userId: UserId, input: PrintRequestInput, preview: StoredPreview, now: Date): PrintRequestId {
     const timestamp = now.toISOString();
     const result = this.database
       .prepare(
         `INSERT INTO print_requests
-            (user_id, model_id, url, title, image_url, color, quantity, note, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            (user_id, model_id, url, title, image_url, color, colors, quantity, note, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         userId,
@@ -88,7 +93,8 @@ export class PrintRequestRepository {
         input.link.url,
         preview.title,
         preview.imageUrl,
-        input.color,
+        toColorLabel(input.colors),
+        JSON.stringify(input.colors),
         input.quantity,
         input.note,
         input.isSaved ? 'saved' : 'new',
@@ -104,7 +110,7 @@ export class PrintRequestRepository {
     return rows.map(toPrintRequest);
   }
 
-  updatePreview(id: PrintRequestId, preview: ModelPreview): void {
+  updatePreview(id: PrintRequestId, preview: StoredPreview): void {
     this.database
       .prepare('UPDATE print_requests SET title = ?, image_url = ? WHERE id = ?')
       .run(preview.title, preview.imageUrl, id);
@@ -191,7 +197,7 @@ function toPrintRequest(row: Record<string, unknown>): PrintRequest {
     url: String(row.url),
     title: String(row.title),
     imageUrl: row.image_url === null ? null : String(row.image_url),
-    color: String(row.color),
+    colors: parseStoredColors(row.colors, row.color),
     quantity: Number(row.quantity),
     note: String(row.note),
     status,
@@ -204,4 +210,16 @@ function toPrintRequest(row: Record<string, unknown>): PrintRequest {
     isUrgent: Number(row.is_urgent) === 1,
     position: row.position === null ? null : Number(row.position),
   };
+}
+
+// Vor der Migration angelegte Zeilen haben nur die Einzelfarbe
+function parseStoredColors(colors: unknown, legacyColor: unknown): string[] {
+  if (typeof colors !== 'string') return [String(legacyColor ?? '')];
+  try {
+    const parsed: unknown = JSON.parse(colors);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(String);
+  } catch {
+    // Kaputtes JSON: auf die Einzelfarbe zurückfallen
+  }
+  return [String(legacyColor ?? '')];
 }

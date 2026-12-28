@@ -3,16 +3,16 @@ import { UserRepository } from '../Auth/Repository/UserRepository';
 import { parseUserName } from '../Auth/Session';
 import { openDatabase } from '../Database';
 import { parseMakerWorldLink } from './MakerWorldLink';
-import type { ModelPreview, ModelPreviewLoader } from './ModelPreview';
+import type { ModelPreviewLoader } from './ModelPreview';
 import { refreshMissingPreviews } from './refreshMissingPreviews';
-import { PrintRequestRepository, type PrintRequestId } from './Repository/PrintRequestRepository';
+import { PrintRequestRepository, type PrintRequestId, type StoredPreview } from './Repository/PrintRequestRepository';
 
 const NOW = new Date('2026-10-19T10:00:00Z');
 const COVER_URL = 'https://makerworld.bblmw.com/makerworld/model/ABC/design/cover.jpg';
 
 describe('refreshMissingPreviews', () => {
   let printRequests: PrintRequestRepository;
-  let createRequest: (preview: ModelPreview) => PrintRequestId;
+  let createRequest: (preview: StoredPreview) => PrintRequestId;
 
   beforeEach(() => {
     const database = openDatabase(':memory:');
@@ -24,7 +24,7 @@ describe('refreshMissingPreviews', () => {
 
     createRequest = (preview) => printRequests.createPrintRequest(
       user.id,
-      { link, title: null, color: '', quantity: 1, note: '', isSaved: false },
+      { link, title: null, colors: [''], quantity: 1, note: '', isSaved: false },
       preview,
       NOW,
     );
@@ -32,7 +32,7 @@ describe('refreshMissingPreviews', () => {
 
   it('shouldReplaceFallbackTitleAndAddImage', async () => {
     const id = createRequest({ title: 'Modell 701373', imageUrl: null });
-    const loader: ModelPreviewLoader = async () => ({ title: 'Gothic Skull Lamp', imageUrl: COVER_URL });
+    const loader: ModelPreviewLoader = async () => ({ title: 'Gothic Skull Lamp', imageUrl: COVER_URL, colorCount: null, designColors: [] });
 
     const count = await refreshMissingPreviews(printRequests, loader);
 
@@ -42,7 +42,7 @@ describe('refreshMissingPreviews', () => {
 
   it('shouldKeepRequestUnchangedWhenPreviewStillUnavailable', async () => {
     const id = createRequest({ title: 'Modell 701373', imageUrl: null });
-    const loader: ModelPreviewLoader = async () => ({ title: 'Modell 701373', imageUrl: null });
+    const loader: ModelPreviewLoader = async () => ({ title: 'Modell 701373', imageUrl: null, colorCount: null, designColors: [] });
 
     const count = await refreshMissingPreviews(printRequests, loader);
 
@@ -55,7 +55,7 @@ describe('refreshMissingPreviews', () => {
     let callCount = 0;
     const loader: ModelPreviewLoader = async () => {
       callCount++;
-      return { title: 'Anders', imageUrl: COVER_URL };
+      return { title: 'Anders', imageUrl: COVER_URL, colorCount: null, designColors: [] };
     };
 
     await refreshMissingPreviews(printRequests, loader);
@@ -65,7 +65,7 @@ describe('refreshMissingPreviews', () => {
 
   it('shouldKeepTitleEnteredByUser', async () => {
     const id = createRequest({ title: 'Totenkopf-Lampe für Lea', imageUrl: null });
-    const loader: ModelPreviewLoader = async () => ({ title: 'Gothic Skull Lamp', imageUrl: COVER_URL });
+    const loader: ModelPreviewLoader = async () => ({ title: 'Gothic Skull Lamp', imageUrl: COVER_URL, colorCount: null, designColors: [] });
 
     await refreshMissingPreviews(printRequests, loader);
 

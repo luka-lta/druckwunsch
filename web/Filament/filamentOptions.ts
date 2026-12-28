@@ -1,5 +1,6 @@
 import type { AmsTrayResponse, FilamentResponse } from '../../shared/api';
 import { parseColorHex, toColorName } from '../../shared/ColorHex';
+import { findMatchingFilament } from '../../shared/filamentMatch';
 
 /** Eine auswählbare Farbe im Wunsch-Formular */
 export interface FilamentOption {
@@ -62,28 +63,4 @@ filaments: readonly FilamentResponse[],
     }));
 
   return [...loaded, ...library];
-}
-
-/**
- * Sucht die Bibliotheks-Spule zu einer AMS-Spule: gleiche Farbe und gleiches Material.
- * Als Material zählt der Typ ("PLA") oder die Produktlinie ("PLA Matte").
- */
-export function findMatchingFilament(
-tray: AmsTrayResponse,
-filaments: readonly FilamentResponse[],
-): FilamentResponse | null {
-  const colorHex = parseColorHex(tray.colorHex);
-  if (colorHex === null || tray.material === null) return null;
-
-  const trayMaterials = [tray.material, tray.subBrand]
-    .filter((material): material is string => material !== null)
-    .map(toMaterialKey);
-  const match = filaments.find(
-    (filament) => filament.colorHex.toUpperCase() === colorHex && trayMaterials.includes(toMaterialKey(filament.material)),
-  );
-  return match ?? null;
-}
-
-function toMaterialKey(material: string): string {
-  return material.trim().toLocaleLowerCase('de-DE');
 }

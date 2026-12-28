@@ -13,6 +13,7 @@ function request(fields: Partial<PrintRequestResponse>): PrintRequestResponse {
     url: 'https://makerworld.com/de/models/1',
     title: 'Vase',
     imageUrl: null,
+    colors: [''],
     color: '',
     quantity: 1,
     note: '',
@@ -60,9 +61,9 @@ describe('findLoadedOption', () => {
 describe('toBatchGroups', () => {
   it('shouldGroupAcceptedRequestsByColorIgnoringMaterialAndCase', () => {
     const groups = toBatchGroups([
-      request({ id: 1, color: 'Bambusgrün (PLA Basic)' }),
-      request({ id: 2, color: 'bambusgrün' }),
-      request({ id: 3, color: 'Rot' }),
+      request({ id: 1, colors: ['Bambusgrün (PLA Basic)'] }),
+      request({ id: 2, colors: ['bambusgrün'] }),
+      request({ id: 3, colors: ['Rot'] }),
     ]);
 
     expect(groups).toHaveLength(1);
@@ -71,13 +72,26 @@ describe('toBatchGroups', () => {
 
   it('shouldIgnoreAnyColorAndOtherStatuses', () => {
     const groups = toBatchGroups([
-      request({ id: 1, color: '' }),
-      request({ id: 2, color: '' }),
-      request({ id: 3, color: 'Rot', status: 'new' }),
-      request({ id: 4, color: 'Rot' }),
+      request({ id: 1, colors: [''] }),
+      request({ id: 2, colors: [''] }),
+      request({ id: 3, colors: ['Rot'], status: 'new' }),
+      request({ id: 4, colors: ['Rot'] }),
     ]);
 
     expect(groups).toEqual([]);
+  });
+
+  it('shouldGroupMulticolorRequestsOnlyWithSameCombination', () => {
+    const groups = toBatchGroups([
+      request({ id: 1, colors: ['Schwarz', 'Weiß (PLA Basic)'] }),
+      request({ id: 2, colors: ['schwarz', 'weiß'] }),
+      request({ id: 3, colors: ['Schwarz'] }),
+      request({ id: 4, colors: ['Weiß', 'Schwarz'] }),
+    ]);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ colorLabel: 'Schwarz + Weiß (PLA Basic)' });
+    expect(groups[0]?.requests.map((entry) => entry.id)).toEqual([1, 2]);
   });
 });
 

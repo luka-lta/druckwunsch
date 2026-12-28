@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { PreviewResponse, PrintRequestResponse, PrintRequestStatus } from '../../shared/api';
+import { toColorLabel } from '../../shared/requestColors';
 import type { AppDependencies } from '../AppDependencies';
 import type { AppEnv } from '../AppEnv';
 import type { Session } from '../Auth/Session';
@@ -26,7 +27,7 @@ export function createPrintRequestRoutes(deps: AppDependencies): Hono<AppEnv> {
   });
 
   // Usage: curl -X POST /api/requests --cookie 'druckwunsch_session=<token>' --header 'Content-Type: application/json'
-  //     --data '{"url":"https://makerworld.com/de/models/123456","color":"Schwarz","quantity":1,"note":""}'
+  //     --data '{"url":"https://makerworld.com/de/models/123456","colors":["Schwarz","Weiß"],"quantity":1,"note":""}'
   routes.post('/requests', withSession, async (c) => {
     const session = c.get('session');
     const body: unknown = await c.req.json().catch(() => null);
@@ -34,6 +35,10 @@ export function createPrintRequestRoutes(deps: AppDependencies): Hono<AppEnv> {
     if (!input.isOk) return c.json({ error: input.error }, 400);
 
     const preview = await deps.loadPreview(input.value.link);
+    // Ohne Angabe von MakerWorld (z.B. API nicht erreichbar) wird die Farbanzahl nicht eingeschränkt
+    if (preview.colorCount !== null && input.value.colors.length > preview.colorCount) {
+      return c.json({ error: `Das Modell hat höchstens ${preview.colorCount} Farben` }, 400);
+    }
     const title = choosePreferredTitle(input.value.title, preview.title, input.value.link.fallbackTitle);
     const id = deps.printRequests.createPrintRequest(
       session.userId,
@@ -126,7 +131,13 @@ export function createPrintRequestRoutes(deps: AppDependencies): Hono<AppEnv> {
     if (link === null) return c.json({ error: 'Kein gültiger MakerWorld-Link' }, 400);
 
     const preview = await deps.loadPreview(link);
-    const response: PreviewResponse = { url: link.url, title: preview.title, imageUrl: preview.imageUrl };
+    const response: PreviewResponse = {
+      url: link.url,
+      title: preview.title,
+      imageUrl: preview.imageUrl,
+      colorCount: preview.colorCount,
+      designColors: [...preview.designColors],
+    };
     return c.json(response);
   });
 
@@ -166,7 +177,8 @@ function toResponse(printRequest: PrintRequest, session: Session): PrintRequestR
     url: printRequest.url,
     title: printRequest.title,
     imageUrl: printRequest.imageUrl,
-    color: printRequest.color,
+    colors: [...printRequest.colors],
+    color: toColorLabel(printRequest.colors),
     quantity: printRequest.quantity,
     note: printRequest.note,
     status: printRequest.status,

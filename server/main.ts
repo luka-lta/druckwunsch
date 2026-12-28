@@ -7,6 +7,7 @@ import { SessionRepository } from './Auth/Repository/SessionRepository';
 import { UserRepository } from './Auth/Repository/UserRepository';
 import { parseConfig } from './Config';
 import { createApp } from './createApp';
+import { AmsFilamentImporter } from './Filament/AmsFilamentImporter';
 import { BambuCatalog } from './Filament/Catalog/BambuCatalog';
 import { FilamentRepository } from './Filament/Repository/FilamentRepository';
 import { openDatabase } from './Database';
@@ -52,6 +53,28 @@ const printer = printerConfig === null
   });
 printer?.start();
 
+const filaments = new FilamentRepository(database);
+
+/** Abstand zwischen den Prüfungen auf neu eingelegte AMS-Spulen: 30 Sekunden */
+const AMS_IMPORT_INTERVAL_MS = 30_000;
+
+// Neue Farben im AMS landen automatisch in der Bibliothek
+const amsImporter = new AmsFilamentImporter(filaments, catalog, () => new Date());
+const amsImportInterval = setInterval(() => {
+  if (printer === null) return;
+  const status = printer.getStatus();
+  if (!status.isConnected || status.updatedAt === null) return;
+  try {
+    const created = amsImporter.sync(status.amsTrays);
+    if (created.length > 0) {
+      const names = created.map((filament) => `${filament.name} (${filament.material})`);
+      console.log('Imported AMS filaments', { filaments: names });
+    }
+  } catch (error) {
+    console.error('Failed to import AMS filaments', { reason: String(error) });
+  }
+}, AMS_IMPORT_INTERVAL_MS);
+
 const pushTokens = new PushTokenRepository(database);
 const pushNotifier = new PushNotifier(pushTokens, createExpoPushSender(config.expoAccessToken));
 
@@ -60,7 +83,7 @@ const app = createApp({
   users: new UserRepository(database),
   sessions,
   printRequests,
-  filaments: new FilamentRepository(database),
+  filaments,
   catalog,
   loginRateLimiter: new LoginRateLimiter(),
   loadPreview,
@@ -98,6 +121,7 @@ const previewRefreshInterval = setInterval(refreshPreviews, PREVIEW_REFRESH_INTE
 
 process.on('SIGTERM', () => {
   clearInterval(previewRefreshInterval);
+  clearInterval(amsImportInterval);
   catalog.stop();
   printer?.stop();
   database.close();

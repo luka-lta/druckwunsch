@@ -105,7 +105,7 @@ export function FilamentDialog({ isOpen, title, initial, onOpenChange, onSubmit 
                 aria-label="Farbe wählen"
                 value={parsedColor ?? '#000000'}
                 onChange={(event) => setColorHex(event.target.value.toUpperCase())}
-                className="h-8 w-12 shrink-0 cursor-pointer rounded-md border bg-transparent p-0.5"
+                className="h-10 w-12 shrink-0 cursor-pointer rounded-[0.625rem] border-0 bg-transparent p-0.5"
               />
               <Input
                 id="filament-color"
@@ -119,7 +119,7 @@ export function FilamentDialog({ isOpen, title, initial, onOpenChange, onSubmit 
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-muted p-3">
             <div>
               <Label htmlFor="filament-available">Verfügbar</Label>
               <p className="text-xs text-muted-foreground">Ausschalten, wenn die Spule leer ist.</p>

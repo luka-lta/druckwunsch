@@ -31,9 +31,11 @@ export function App() {
   };
 
   return (
-    <div className="min-h-svh bg-muted/30">
+    <div className="min-h-svh">
       <AppHeader me={me} onLogout={handleLogout} />
-      <main className={me.role === 'admin' ? 'mx-auto max-w-7xl p-4 sm:p-6' : 'mx-auto max-w-2xl p-4 sm:p-6'}>
+      <main
+        className={me.role === 'admin' ? 'mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6' : 'mx-auto max-w-2xl px-4 pt-6 pb-12 sm:px-6'}
+      >
         {me.role === 'admin' ? <AdminBoard /> : <MyRequests />}
       </main>
     </div>
@@ -42,10 +44,10 @@ export function App() {
 
 function AppSkeleton() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Skeleton className="h-10 w-48" />
-      <Skeleton className="h-64 w-full" />
-      <Skeleton className="h-28 w-full" />
+    <div className="mx-auto flex max-w-2xl flex-col gap-4 p-6" aria-busy>
+      <Skeleton className="h-9 w-48 rounded-lg" />
+      <Skeleton className="h-64 w-full rounded-xl" />
+      <Skeleton className="h-28 w-full rounded-xl" />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { MAX_QUANTITY, PRINT_REQUEST_STATUSES, type PrintRequestStatus } from '../../shared/api';
+import { MAX_COLOR_COUNT, MAX_QUANTITY, PRINT_REQUEST_STATUSES, type PrintRequestStatus } from '../../shared/api';
 import { parseMakerWorldLink, type MakerWorldLink } from './MakerWorldLink';
 import { MAX_TITLE_LENGTH } from './ModelPreview';
 
@@ -15,7 +15,8 @@ export interface PrintRequestInput {
   readonly link: MakerWorldLink;
   /** Vom Nutzer eingegebener Titel, null wenn keiner angegeben wurde */
   readonly title: string | null;
-  readonly color: string;
+  /** Eine Farbe pro Filament; "" bedeutet "egal" */
+  readonly colors: readonly string[];
   readonly quantity: number;
   readonly note: string;
   /** Nur merken statt direkt wünschen */
@@ -32,8 +33,8 @@ export function parsePrintRequestInput(body: unknown): ParseResult<PrintRequestI
   const title = typeof fields.title === 'string' ? fields.title.trim().replace(/\s+/g, ' ') : '';
   if ([...title].length > MAX_TITLE_LENGTH) return fail(`Der Titel darf höchstens ${MAX_TITLE_LENGTH} Zeichen haben`);
 
-  const color = typeof fields.color === 'string' ? fields.color.trim() : '';
-  if ([...color].length > MAX_COLOR_LENGTH) return fail(`Die Farbe darf höchstens ${MAX_COLOR_LENGTH} Zeichen haben`);
+  const colors = parseColors(fields.colors, fields.color);
+  if (!colors.isOk) return colors;
 
   const quantity = fields.quantity;
   if (typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
@@ -46,7 +47,26 @@ export function parsePrintRequestInput(body: unknown): ParseResult<PrintRequestI
   if (fields.isSaved !== undefined && typeof fields.isSaved !== 'boolean') return fail('Ungültige Angabe zur Merkliste');
   const isSaved = fields.isSaved === true;
 
-  return { isOk: true, value: { link, title: title === '' ? null : title, color, quantity, note, isSaved } };
+  return { isOk: true, value: { link, title: title === '' ? null : title, colors: colors.value, quantity, note, isSaved } };
+}
+
+/** Ältere App-Versionen schicken nur "color"; dann gilt sie als einzige Farbe */
+function parseColors(colors: unknown, legacyColor: unknown): ParseResult<readonly string[]> {
+  if (colors === undefined) return parseColorList([typeof legacyColor === 'string' ? legacyColor : '']);
+  if (!Array.isArray(colors)) return fail('Ungültige Farbangabe');
+  return parseColorList(colors);
+}
+
+function parseColorList(colors: readonly unknown[]): ParseResult<readonly string[]> {
+  if (colors.length === 0) return fail('Bitte mindestens eine Farbe angeben');
+  if (colors.length > MAX_COLOR_COUNT) return fail(`Es sind höchstens ${MAX_COLOR_COUNT} Farben möglich`);
+  if (!colors.every((color) => typeof color === 'string')) return fail('Ungültige Farbangabe');
+
+  const trimmed = colors.map((color) => color.trim());
+  if (trimmed.some((color) => [...color].length > MAX_COLOR_LENGTH)) {
+    return fail(`Eine Farbe darf höchstens ${MAX_COLOR_LENGTH} Zeichen haben`);
+  }
+  return { isOk: true, value: trimmed };
 }
 
 /** Geprüfte Änderung durch einen Admin; null bedeutet "nicht ändern" */

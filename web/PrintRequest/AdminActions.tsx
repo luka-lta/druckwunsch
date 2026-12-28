@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, BanIcon, FlameIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon, BanIcon, FlameIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
 import { QUEUE_STATUSES, type PrintRequestResponse, type PrintRequestStatus } from '../../shared/api';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,14 +29,14 @@ export function AdminActions({ request, onChangeStatus, onDelete, onToggleUrgent
   return (
     <>
       {nextStep !== undefined && (
-        <Button size="sm" onClick={() => onChangeStatus(nextStep.status)}>
-          {nextStep.label} <ArrowRightIcon data-icon="inline-end" />
+        <Button size="sm" variant="tinted" onClick={() => onChangeStatus(nextStep.status)}>
+          {nextStep.label}
         </Button>
       )}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Weitere Aktionen">
+          <Button variant="ghost" size="icon-sm" className="ml-auto rounded-full" aria-label="Weitere Aktionen">
             <MoreHorizontalIcon />
           </Button>
         </DropdownMenuTrigger>

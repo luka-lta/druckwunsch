@@ -3,6 +3,7 @@ import type { StatisticsResponse } from '../../shared/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { loadStatistics } from '../apiClient';
+import { ANY_COLOR_SWATCH } from '../Filament/FilamentColorPicker';
 import { HorizontalBarList } from './HorizontalBarList';
 import { MonthlyColumnChart } from './MonthlyColumnChart';
 
@@ -28,16 +29,19 @@ export function StatisticsPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <StatTile label="Wünsche insgesamt" value={String(statistics.totalRequests)} />
-        <StatTile label="Gedruckte Teile" value={String(statistics.printedPieces)} />
-        <StatTile label="Gerade offen" value={String(statistics.openRequests)} />
-        <StatTile label="Filament verbraucht" value={formatGrams(statistics.filamentGrams)} />
-        <StatTile
-          label="Ø Wartezeit bis fertig"
-          value={statistics.averageWaitHours === null ? '–' : formatWait(statistics.averageWaitHours)}
-        />
-      </div>
+      {/* Eine gruppierte Zelle statt einzelner Kacheln: auf dem Handy als Liste, ab lg als Zeile */}
+      <Card className="gap-0 py-0">
+        <dl className="flex flex-col divide-y lg:flex-row lg:divide-x lg:divide-y-0">
+          <StatTile label="Wünsche insgesamt" value={String(statistics.totalRequests)} />
+          <StatTile label="Gedruckte Teile" value={String(statistics.printedPieces)} />
+          <StatTile label="Gerade offen" value={String(statistics.openRequests)} />
+          <StatTile label="Filament verbraucht" value={formatGrams(statistics.filamentGrams)} />
+          <StatTile
+            label="Ø Wartezeit bis fertig"
+            value={statistics.averageWaitHours === null ? '–' : formatWait(statistics.averageWaitHours)}
+          />
+        </dl>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -80,7 +84,7 @@ export function StatisticsPanel() {
                 key: color.name,
                 label: color.name,
                 value: color.count,
-                swatch: color.colorHex,
+                swatch: toStatisticsSwatch(color.name, color.colorHex),
               }))}
             />
           </CardContent>
@@ -92,24 +96,20 @@ export function StatisticsPanel() {
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <Card size="sm">
-      <CardContent className="flex flex-col gap-1">
-        <span className="text-sm text-muted-foreground">{label}</span>
-        <span className="text-3xl font-semibold tracking-tight">{value}</span>
-      </CardContent>
-    </Card>
+    <div className="flex items-baseline justify-between gap-4 px-4 py-3 lg:flex-1 lg:flex-col-reverse lg:justify-end lg:gap-0.5 lg:py-4">
+      <dt className="text-[0.9375rem] text-muted-foreground lg:text-[0.8125rem]">{label}</dt>
+      <dd className="text-[1.0625rem] font-semibold tabular-nums lg:text-[1.75rem] lg:leading-tight lg:font-bold lg:tracking-[-0.02em]">
+        {value}
+      </dd>
+    </div>
   );
 }
 
 function StatisticsSkeleton() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((index) => (
-          <Skeleton key={index} className="h-24" />
-        ))}
-      </div>
-      <Skeleton className="h-64" />
+      <Skeleton className="h-24 rounded-xl" />
+      <Skeleton className="h-64 rounded-xl" />
     </div>
   );
 }
@@ -126,4 +126,15 @@ function formatWait(hours: number): string {
   if (hours < 1) return '< 1 Std.';
   if (hours <= MAX_HOURS_DISPLAY) return `${DECIMAL_FORMAT.format(hours)} Std.`;
   return `${DECIMAL_FORMAT.format(hours / HOURS_PER_DAY)} Tage`;
+}
+
+/** Name der Sammelzeilen, wie sie der Server liefert */
+const ANY_COLOR_NAME = 'Egal';
+const OTHER_COLORS_NAME = 'Andere';
+
+// "Egal" bekommt denselben Regenbogen wie im Formular, "Andere" einen leeren Punkt, damit beide nicht wie Weiß aussehen
+function toStatisticsSwatch(name: string, colorHex: string | null): string | null {
+  if (name === ANY_COLOR_NAME) return ANY_COLOR_SWATCH;
+  if (name === OTHER_COLORS_NAME) return 'transparent';
+  return colorHex;
 }
