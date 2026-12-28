@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_QUANTITY } from '../../shared/api';
+import { MAX_COLOR_COUNT, MAX_QUANTITY } from '../../shared/api';
 import { MAX_COLOR_LENGTH, MAX_NOTE_LENGTH, parsePrintRequestInput } from './PrintRequestInput';
 
 const VALID_URL = 'https://makerworld.com/de/models/123456-handyhalter';
@@ -10,7 +10,7 @@ describe('parsePrintRequestInput', () => {
 
     expect(result.isOk).toBe(true);
     if (!result.isOk) return;
-    expect(result.value.color).toBe('Schwarz');
+    expect(result.value.colors).toEqual(['Schwarz']);
     expect(result.value.note).toBe('bis Samstag');
     expect(result.value.quantity).toBe(2);
     expect(result.value.link.modelId).toBe('123456');
@@ -19,7 +19,7 @@ describe('parsePrintRequestInput', () => {
   it('shouldAcceptMissingColorAndNote', () => {
     const result = parsePrintRequestInput({ url: VALID_URL, quantity: 1 });
 
-    expect(result).toMatchObject({ isOk: true, value: { color: '', note: '' } });
+    expect(result).toMatchObject({ isOk: true, value: { colors: [''], note: '' } });
   });
 
   it.each([[null], ['text'], [42], [[]]])('shouldRejectNonObjectBody %j', (body) => {
@@ -46,6 +46,37 @@ describe('parsePrintRequestInput', () => {
 
     expect(parsePrintRequestInput({ url: VALID_URL, quantity: 1, color }).isOk).toBe(true);
     expect(parsePrintRequestInput({ url: VALID_URL, quantity: 1, color: `${color}x` }).isOk).toBe(false);
+  });
+
+  it('shouldParseColorListAndTrimEachColor', () => {
+    const result = parsePrintRequestInput({ url: VALID_URL, quantity: 1, colors: [' Schwarz ', '', 'Weiß'] });
+
+    expect(result).toMatchObject({ isOk: true, value: { colors: ['Schwarz', '', 'Weiß'] } });
+  });
+
+  it('shouldPreferColorListOverLegacyColor', () => {
+    const result = parsePrintRequestInput({ url: VALID_URL, quantity: 1, colors: ['Rot', 'Blau'], color: 'Grün' });
+
+    expect(result).toMatchObject({ isOk: true, value: { colors: ['Rot', 'Blau'] } });
+  });
+
+  it.each([[[]], ['Schwarz'], [[42]], [['Rot', null]], [Array.from({ length: MAX_COLOR_COUNT + 1 }, () => 'Rot')]])(
+    'shouldRejectInvalidColorList %j',
+    (colors) => {
+      expect(parsePrintRequestInput({ url: VALID_URL, quantity: 1, colors }).isOk).toBe(false);
+    },
+  );
+
+  it('shouldAcceptMaximumColorCount', () => {
+    const colors = Array.from({ length: MAX_COLOR_COUNT }, () => 'Rot');
+
+    expect(parsePrintRequestInput({ url: VALID_URL, quantity: 1, colors }).isOk).toBe(true);
+  });
+
+  it('shouldRejectTooLongColorInList', () => {
+    const colors = ['Rot', 'ü'.repeat(MAX_COLOR_LENGTH + 1)];
+
+    expect(parsePrintRequestInput({ url: VALID_URL, quantity: 1, colors }).isOk).toBe(false);
   });
 
   it('shouldRejectTooLongNote', () => {

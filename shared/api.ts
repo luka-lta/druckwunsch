@@ -6,6 +6,12 @@ export type Role = 'admin' | 'family';
 /** Höchstzahl an Exemplaren pro Druckwunsch */
 export const MAX_QUANTITY = 20;
 
+/** Höchstzahl an Farben pro Wunsch: vier AMS-Einheiten mit je vier Slots */
+export const MAX_COLOR_COUNT = 16;
+
+/** Trennzeichen, mit dem mehrere Farben zu einem Text zusammengefasst werden */
+export const COLOR_SEPARATOR = ' + ';
+
 export const PRINT_REQUEST_STATUSES = [
   /** Auf der Merkliste: noch kein Wunsch, nur für die Person selbst sichtbar */
   'saved',
@@ -38,7 +44,10 @@ export interface CreatePrintRequestRequest {
   title?: string;
   /** true: nur auf die Merkliste setzen statt direkt zu wünschen */
   isSaved?: boolean;
-  color: string;
+  /** Eine Farbe pro Filament des Modells; "" bedeutet "egal" */
+  colors?: string[];
+  /** @deprecated Einzelne Farbe für ältere App-Versionen; wird ignoriert, wenn colors gesetzt ist */
+  color?: string;
   quantity: number;
   note: string;
 }
@@ -61,6 +70,9 @@ export interface PrintRequestResponse {
   url: string;
   title: string;
   imageUrl: string | null;
+  /** Eine Farbe pro Filament; "" bedeutet "egal" */
+  colors: string[];
+  /** @deprecated Alle Farben als Text für ältere App-Versionen, z.B. "Schwarz + Weiß" */
   color: string;
   quantity: number;
   note: string;
@@ -78,6 +90,10 @@ export interface PreviewResponse {
   url: string;
   title: string;
   imageUrl: string | null;
+  /** Anzahl der Farben laut Druckprofil; null, wenn MakerWorld keine Angabe liefert */
+  colorCount: number | null;
+  /** Farben des Designers als "#RRGGBB", als Anregung für die Auswahl */
+  designColors: string[];
 }
 
 export interface ErrorResponse {

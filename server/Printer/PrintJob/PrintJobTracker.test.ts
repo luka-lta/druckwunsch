@@ -60,7 +60,7 @@ describe('PrintJobTracker', () => {
 
     createRequest = (quantity = 1) => printRequests.createPrintRequest(
       user.id,
-      { link, title: null, color: '', quantity, note: '', isSaved: false },
+      { link, title: null, colors: [''], quantity, note: '', isSaved: false },
       { title: 'Vase', imageUrl: null },
       NOW,
     );

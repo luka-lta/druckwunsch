@@ -154,12 +154,18 @@ requests: readonly PrintRequest[],
 findColorHex: (color: string) => string | null,
 ): ColorStatisticsResponse[] {
   const byKey = new Map<string, MutableColorStatistics>();
+  // Mehrfarbige Wünsche zählen für jede ihrer Farben, gleiche Farben innerhalb eines Wunschs nur einmal
   for (const request of requests) {
-    const name = toColorName(request.color);
-    const key = name.toLocaleLowerCase('de-DE');
-    const entry = byKey.get(key) ?? { name, colorHex: findColorHex(request.color), count: 0 };
-    entry.count++;
-    byKey.set(key, entry);
+    const colorsByKey = new Map<string, string>();
+    for (const color of request.colors) {
+      const key = toColorName(color).toLocaleLowerCase('de-DE');
+      if (!colorsByKey.has(key)) colorsByKey.set(key, color);
+    }
+    for (const [key, color] of colorsByKey) {
+      const entry = byKey.get(key) ?? { name: toColorName(color), colorHex: findColorHex(color), count: 0 };
+      entry.count++;
+      byKey.set(key, entry);
+    }
   }
 
   const sorted = [...byKey.values()].sort(

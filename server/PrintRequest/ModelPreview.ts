@@ -1,3 +1,4 @@
+import { parseColorHex, type ColorHex } from '../../shared/ColorHex';
 import type { MakerWorldLink } from './MakerWorldLink';
 
 /** Maximale Wartezeit für den Abruf der Modelldaten: 5 Sekunden */
@@ -15,6 +16,10 @@ const REQUEST_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; Druckwunsch/0.
 export interface ModelPreview {
   readonly title: string;
   readonly imageUrl: string | null;
+  /** Höchste Farbanzahl über alle Druckprofile; null, wenn MakerWorld keine Profile liefert */
+  readonly colorCount: number | null;
+  /** Farben, die der Designer im Profil mit den meisten Farben verwendet */
+  readonly designColors: readonly ColorHex[];
 }
 
 export type ModelPreviewLoader = (link: MakerWorldLink) => Promise<ModelPreview>;
@@ -25,15 +30,12 @@ export type ModelPreviewLoader = (link: MakerWorldLink) => Promise<ModelPreview>
  */
 export function createModelPreviewLoader(fetchFunction: typeof fetch = fetch): ModelPreviewLoader {
   return async (link) => {
-    const fallback: ModelPreview = { title: link.fallbackTitle, imageUrl: null };
+    const fallback: ModelPreview = { title: link.fallbackTitle, imageUrl: null, colorCount: null, designColors: [] };
     const design = await loadDesign(fetchFunction, link.modelId);
     if (design === null) return fallback;
 
     const preview = parseDesignResponse(design);
-    return {
-      title: preview.title ?? fallback.title,
-      imageUrl: preview.imageUrl,
-    };
+    return { ...preview, title: preview.title ?? fallback.title };
   };
 }
 
@@ -57,15 +59,54 @@ async function loadDesign(fetchFunction: typeof fetch, modelId: string): Promise
 export interface DesignPreview {
   readonly title: string | null;
   readonly imageUrl: string | null;
+  readonly colorCount: number | null;
+  readonly designColors: readonly ColorHex[];
 }
 
+const EMPTY_DESIGN: DesignPreview = { title: null, imageUrl: null, colorCount: null, designColors: [] };
+
 export function parseDesignResponse(design: unknown): DesignPreview {
-  if (typeof design !== 'object' || design === null) return { title: null, imageUrl: null };
+  if (typeof design !== 'object' || design === null) return EMPTY_DESIGN;
   const fields = design as Record<string, unknown>;
+  const colorProfile = parseColorProfile(fields.instances);
   return {
     title: parseTitle(fields.titleTranslated) ?? parseTitle(fields.title),
     imageUrl: parseImageUrl(fields.coverUrl),
+    colorCount: colorProfile?.colorCount ?? null,
+    designColors: colorProfile?.designColors ?? [],
   };
+}
+
+interface ColorProfile {
+  readonly colorCount: number;
+  readonly designColors: readonly ColorHex[];
+}
+
+/**
+ * Ein Modell kann mehrere Druckprofile mit unterschiedlicher Farbanzahl haben (z.B. ein- und mehrfarbig).
+ * Maßgeblich ist das Profil mit den meisten Farben, damit mehrfarbige Wünsche möglich bleiben.
+ */
+function parseColorProfile(instances: unknown): ColorProfile | null {
+  if (!Array.isArray(instances)) return null;
+  const profiles = instances
+    .map(parseInstanceColors)
+    .filter((profile): profile is ColorProfile => profile !== null);
+  if (profiles.length === 0) return null;
+  return profiles.reduce((best, profile) => (profile.colorCount > best.colorCount ? profile : best));
+}
+
+function parseInstanceColors(instance: unknown): ColorProfile | null {
+  if (typeof instance !== 'object' || instance === null) return null;
+  const fields = instance as Record<string, unknown>;
+  const filaments = Array.isArray(fields.instanceFilaments) ? fields.instanceFilaments : [];
+  const designColors = filaments
+    .map((filament: unknown) => parseColorHex((filament as Record<string, unknown> | null)?.color))
+    .filter((color): color is ColorHex => color !== null);
+
+  const count = fields.materialColorCnt;
+  const colorCount = Number.isInteger(count) && Number(count) > 0 ? Number(count) : designColors.length;
+  if (colorCount === 0) return null;
+  return { colorCount, designColors: [...new Set(designColors)].slice(0, colorCount) };
 }
 
 function parseTitle(value: unknown): string | null {

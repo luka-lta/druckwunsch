@@ -43,7 +43,12 @@ function createTestApp(config: Config = CONFIG, notifiedRequests: PrintRequest[]
     filaments: new FilamentRepository(database),
     catalog: createTestCatalog(),
     loginRateLimiter: new LoginRateLimiter(),
-    loadPreview: async (link) => ({ title: `Titel ${link.modelId}`, imageUrl: 'https://cdn.example.tld/a.jpg' }),
+    loadPreview: async (link) => ({
+      title: `Titel ${link.modelId}`,
+      imageUrl: 'https://cdn.example.tld/a.jpg',
+      colorCount: 2,
+      designColors: [],
+    }),
     printer: null,
     printJobs: null,
     printJobRepository: new PrintJobRepository(database),
@@ -214,6 +219,45 @@ describe('API', () => {
       isOwn: true,
       status: 'new',
     });
+  });
+
+  it('shouldAcceptLegacySingleColorFromOlderApps', async () => {
+    const cookie = await login(app, 'Mama', CONFIG.familyCode);
+
+    const created = await createRequest(app, cookie);
+
+    expect(created).toMatchObject({ colors: ['Rot'], color: 'Rot' });
+  });
+
+  it('shouldStoreMultipleColorsAndOfferLabelForOlderApps', async () => {
+    const cookie = await login(app, 'Mama', CONFIG.familyCode);
+
+    const response = await app.request(
+      '/api/requests',
+      jsonRequest('POST', { url: MODEL_URL, colors: ['Schwarz', ''], quantity: 1, note: '' }, cookie),
+    );
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ colors: ['Schwarz', ''], color: 'Schwarz + egal' });
+  });
+
+  it('shouldRejectMoreColorsThanModelSupports', async () => {
+    const cookie = await login(app, 'Mama', CONFIG.familyCode);
+
+    const response = await app.request(
+      '/api/requests',
+      jsonRequest('POST', { url: MODEL_URL, colors: ['Rot', 'Blau', 'Grün'], quantity: 1, note: '' }, cookie),
+    );
+
+    expect(response.status).toBe(400);
+  });
+
+  it('shouldIncludeColorCountInPreview', async () => {
+    const cookie = await login(app, 'Mama', CONFIG.familyCode);
+
+    const response = await app.request(`/api/preview?url=${encodeURIComponent(MODEL_URL)}`, { headers: { Cookie: cookie } });
+
+    expect(await response.json()).toMatchObject({ colorCount: 2, designColors: [] });
   });
 
   it('shouldPreferTitleEnteredByUser', async () => {

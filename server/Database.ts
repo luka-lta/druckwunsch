@@ -90,6 +90,11 @@ function migrate(database: DatabaseSync): void {
   if (!hasColumn(database, 'print_requests', 'print_job_id')) {
     database.exec('ALTER TABLE print_requests ADD COLUMN print_job_id INTEGER REFERENCES print_jobs (id) ON DELETE SET NULL');
   }
+  if (!hasColumn(database, 'print_requests', 'colors')) {
+    // JSON-Liste mit einer Farbe pro Filament; "color" bleibt als Text für ältere Auswertungen erhalten
+    database.exec('ALTER TABLE print_requests ADD COLUMN colors TEXT');
+    database.exec('UPDATE print_requests SET colors = json_array(color) WHERE colors IS NULL');
+  }
 }
 
 function hasColumn(database: DatabaseSync, table: string, column: string): boolean {

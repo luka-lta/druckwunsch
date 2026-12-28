@@ -8,7 +8,7 @@ describe('parseDesignResponse', () => {
   it('shouldExtractTitleAndCover', () => {
     const result = parseDesignResponse({ id: 1, title: 'Flexi Drache', titleTranslated: '', coverUrl: COVER_URL });
 
-    expect(result).toEqual({ title: 'Flexi Drache', imageUrl: COVER_URL });
+    expect(result).toEqual({ title: 'Flexi Drache', imageUrl: COVER_URL, colorCount: null, designColors: [] });
   });
 
   it('shouldPreferTranslatedTitle', () => {
@@ -46,6 +46,45 @@ describe('parseDesignResponse', () => {
   );
 });
 
+describe('parseDesignResponse colors', () => {
+  function instance(colorCount: unknown, colors: unknown[]): Record<string, unknown> {
+    return { materialColorCnt: colorCount, instanceFilaments: colors.map((color) => ({ type: 'PLA', color })) };
+  }
+
+  it('shouldReadSingleColorProfile', () => {
+    const result = parseDesignResponse({ title: 'Lampe', instances: [instance(1, ['#FFFFFF'])] });
+
+    expect(result).toMatchObject({ colorCount: 1, designColors: ['#FFFFFF'] });
+  });
+
+  it('shouldUseProfileWithMostColors', () => {
+    const instances = [instance(1, ['#000000']), instance(4, ['#000000', '#5b6579', '#FF6A13', '#FFFFFF'])];
+
+    const result = parseDesignResponse({ title: 'Figur', instances });
+
+    expect(result).toMatchObject({ colorCount: 4, designColors: ['#000000', '#5B6579', '#FF6A13', '#FFFFFF'] });
+  });
+
+  it('shouldCountFilamentsWhenColorCountIsMissing', () => {
+    const result = parseDesignResponse({ title: 'Figur', instances: [instance(undefined, ['#000000', '#FFFFFF'])] });
+
+    expect(result.colorCount).toBe(2);
+  });
+
+  it('shouldIgnoreInvalidAndDuplicateFilamentColors', () => {
+    const result = parseDesignResponse({ title: 'Figur', instances: [instance(3, ['#000000', 'schwarz', '#000000', 7])] });
+
+    expect(result).toMatchObject({ colorCount: 3, designColors: ['#000000'] });
+  });
+
+  it.each([[undefined], [[]], ['text'], [[null, 42]], [[{ materialColorCnt: 0 }]]])(
+    'shouldReturnNullColorCountWithoutUsableProfiles %j',
+    (instances) => {
+      expect(parseDesignResponse({ title: 'X', instances })).toMatchObject({ colorCount: null, designColors: [] });
+    },
+  );
+});
+
 describe('createModelPreviewLoader', () => {
   const link = parseMakerWorldLink('https://makerworld.com/de/models/701373');
   if (link === null) throw new Error('Invalid test fixture');
@@ -63,7 +102,7 @@ describe('createModelPreviewLoader', () => {
 
     const preview = await createModelPreviewLoader(fakeFetch(response))(link);
 
-    expect(preview).toEqual({ title: 'Gothic Skull Lamp', imageUrl: COVER_URL });
+    expect(preview).toEqual({ title: 'Gothic Skull Lamp', imageUrl: COVER_URL, colorCount: null, designColors: [] });
   });
 
   // MakerWorld antwortet mit 403, sobald "Accept: application/json" mitgeschickt wird
@@ -80,13 +119,13 @@ describe('createModelPreviewLoader', () => {
   it('shouldFallBackToModelIdTitleOnForbidden', async () => {
     const preview = await createModelPreviewLoader(fakeFetch(new Response('', { status: 403 })))(link);
 
-    expect(preview).toEqual({ title: 'Modell 701373', imageUrl: null });
+    expect(preview).toEqual({ title: 'Modell 701373', imageUrl: null, colorCount: null, designColors: [] });
   });
 
   it('shouldFallBackOnNetworkError', async () => {
     const preview = await createModelPreviewLoader(fakeFetch(new TypeError('fetch failed')))(link);
 
-    expect(preview).toEqual({ title: 'Modell 701373', imageUrl: null });
+    expect(preview).toEqual({ title: 'Modell 701373', imageUrl: null, colorCount: null, designColors: [] });
   });
 
   it('shouldFallBackOnInvalidJson', async () => {

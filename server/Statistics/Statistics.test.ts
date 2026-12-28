@@ -15,6 +15,7 @@ function request(fields: {
   status?: PrintRequestStatus;
   quantity?: number;
   color?: string;
+  colors?: string[];
   createdAt?: string;
   completedAt?: string | null;
 }): PrintRequest {
@@ -27,7 +28,7 @@ function request(fields: {
     url: `https://makerworld.com/de/models/${id}`,
     title: `Modell ${id}`,
     imageUrl: null,
-    color: fields.color ?? '',
+    colors: fields.colors ?? [fields.color ?? ''],
     quantity: fields.quantity ?? 1,
     note: '',
     status: fields.status ?? 'new',
@@ -156,6 +157,17 @@ describe('computeStatistics', () => {
       { name: 'Latte Brown', colorHex: '#AE835B', count: 1 },
       { name: 'Silk Gold', colorHex: null, count: 1 },
     ]);
+  });
+
+  it('shouldCountEachColorOfMulticolorRequestOnce', () => {
+    const statistics = computeStatistics(
+      [request({ colors: ['Rot', 'Weiß', 'rot'] }), request({ color: 'Rot' })],
+      [],
+      0,
+      NOW,
+    );
+
+    expect(statistics.topColors).toMatchObject([{ name: 'Rot', count: 2 }, { name: 'Weiß', count: 1 }]);
   });
 
   it('shouldFoldRareColorsIntoOther', () => {
