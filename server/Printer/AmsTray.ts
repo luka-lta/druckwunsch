@@ -9,6 +9,9 @@ const EXTERNAL_TRAY_IDS = new Set(['254', '255']);
 
 const UNIT_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
+/** Slots je normaler AMS-Einheit, für die Bitmaske "tray_exist_bits" */
+const TRAYS_PER_UNIT = 4;
+
 export interface AmsTray {
   readonly slot: string;
   readonly colorHex: ColorHex | null;
@@ -42,16 +45,22 @@ export function parseAmsTrays(raw: RawPrintFields): AmsTray[] {
 function parseAmsUnits(ams: unknown): AmsTray[] {
   const units = asRecord(ams)?.ams;
   if (!Array.isArray(units)) return [];
+  const existBits = parseExistBits(asRecord(ams)?.tray_exist_bits);
 
   return units.flatMap((unit) => {
     const unitRecord = asRecord(unit);
     if (unitRecord === null || !Array.isArray(unitRecord.tray)) return [];
-    const unitLabel = toUnitLabel(Number(unitRecord.id));
+    const unitId = Number(unitRecord.id);
+    const unitLabel = toUnitLabel(unitId);
 
     return unitRecord.tray.flatMap((tray) => {
       const trayRecord = asRecord(tray);
       if (trayRecord === null) return [];
-      return [toAmsTray(`${unitLabel}${Number(trayRecord.id) + 1}`, trayRecord)];
+      const trayId = Number(trayRecord.id);
+      const slot = `${unitLabel}${trayId + 1}`;
+      // Die Bitmaske ist verlässlicher als die Filament-Felder, die nach dem Entnehmen stehen bleiben können
+      if (isTrayMissing(existBits, unitId, trayId)) return [toAmsTray(slot, {})];
+      return [toAmsTray(slot, trayRecord)];
     });
   });
 }
@@ -93,6 +102,20 @@ function toAmsTray(slot: string, tray: Record<string, unknown>): AmsTray {
     trayIdName: parseText(tray.tray_id_name),
     weightGrams: parseWeight(tray.tray_weight),
   };
+}
+
+// Hex-Bitmaske der Slots, in denen physisch eine Spule steckt; Bit (Einheit * 4 + Slot)
+function parseExistBits(value: unknown): bigint | null {
+  if (typeof value !== 'string' || !/^[0-9a-f]+$/i.test(value)) return null;
+  return BigInt(`0x${value}`);
+}
+
+// Nur für normale AMS-Einheiten bekannt; AMS HT und andere Bauformen liegen anders in der Maske
+function isTrayMissing(existBits: bigint | null, unitId: number, trayId: number): boolean {
+  if (existBits === null || !Number.isInteger(unitId) || unitId < 0 || unitId >= AMS_HT_FIRST_ID) return false;
+  if (!Number.isInteger(trayId) || trayId < 0 || trayId >= TRAYS_PER_UNIT) return false;
+  const bit = BigInt(unitId * TRAYS_PER_UNIT + trayId);
+  return ((existBits >> bit) & 1n) === 0n;
 }
 
 function toUnitLabel(unitId: number): string {

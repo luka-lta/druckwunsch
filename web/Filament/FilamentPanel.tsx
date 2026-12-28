@@ -24,7 +24,7 @@ import { createFilament, deleteFilament, updateFilament } from '../apiClient';
 import { usePrinterStatus } from '../Printer/usePrinterStatus';
 import { FilamentDialog } from './FilamentDialog';
 import { formatRemaining } from './formatRemaining';
-import { findMatchingFilament } from './filamentOptions';
+import { findMatchingFilament } from '../../shared/filamentMatch';
 import { useFilaments } from './useFilaments';
 
 /** Ab diesem Restbestand in Prozent wird eine Spule als fast leer markiert */
