@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArchiveIcon, ChartColumnIcon, CheckIcon, FlameIcon, RefreshCwIcon, LayoutGridIcon, PlusIcon, SpoolIcon } from 'lucide-react';
+import { CheckIcon, FlameIcon, PlusIcon, RefreshCwIcon, SearchIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import type { PrintRequestResponse, PrintRequestStatus } from '../../shared/api';
 import {
@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import { deletePrintRequest, updatePrintRequest, updatePrintRequestOrder, updatePrintRequestStatus } from '../apiClient';
 import { findLoadedOption } from '../Filament/colorMatch';
 import { FilamentPanel } from '../Filament/FilamentPanel';
@@ -28,9 +30,10 @@ import { StatisticsPanel } from '../Statistics/StatisticsPanel';
 import { AdminActions } from './AdminActions';
 import { toBatchGroups, type BatchGroup } from './batchGroups';
 import { BatchSuggestion } from './BatchSuggestion';
-import { RequestCard, RequestCardSkeleton } from './RequestCard';
+import { RequestCard, RequestCardSkeleton, RequestGroup } from './RequestCard';
 import { RequestForm } from './RequestForm';
-import { StatusBadge } from './StatusBadge';
+import { searchRequests } from './searchRequests';
+import { StatusDot } from './StatusBadge';
 import { ARCHIVE_STATUSES, BOARD_COLUMNS, STATUS_LABELS } from './status';
 import { usePrintRequests } from './usePrintRequests';
 
@@ -41,6 +44,10 @@ export function AdminBoard() {
   const filamentOptions = printer?.isEnabled ? toFilamentOptions(printer.amsTrays, filaments ?? []) : null;
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [deleteCandidate, setDeleteCandidate] = useState<PrintRequestResponse | null>(null);
+  const [query, setQuery] = useState('');
+  /** Gewählte Spalte auf schmalen Bildschirmen; null = automatisch die erste mit Inhalt */
+  const [selectedColumn, setSelectedColumn] = useState<PrintRequestStatus | null>(null);
+  const [tab, setTab] = useState<BoardTab>('board');
 
   const changeStatus = async (request: PrintRequestResponse, status: PrintRequestStatus) => {
     try {
@@ -99,6 +106,13 @@ export function AdminBoard() {
   const all = requests ?? [];
   const archived = all.filter((request) => ARCHIVE_STATUSES.includes(request.status));
   const openCount = all.filter((request) => BOARD_COLUMNS.includes(request.status)).length;
+  const isSearching = query.trim() !== '';
+  const visible = searchRequests(all, query);
+  const toColumn = (status: PrintRequestStatus) => visible.filter((request) => request.status === status);
+  // Ohne eigene Auswahl die erste Spalte mit Inhalt zeigen, damit man nicht auf eine leere Spalte schaut
+  const activeColumn = selectedColumn
+    ?? BOARD_COLUMNS.find((status) => toColumn(status).length > 0)
+    ?? 'new';
 
   // Verschieben nur innerhalb gleicher Dringlichkeit, weil dringende Wünsche immer oben stehen
   const toMoveHandler = (column: readonly PrintRequestResponse[], index: number, offset: -1 | 1) => {
@@ -108,14 +122,14 @@ export function AdminBoard() {
     return () => void moveWithinColumn(column, index, offset);
   };
 
-  const renderCard = (request: PrintRequestResponse, isStacked: boolean, column: readonly PrintRequestResponse[] = []) => {
+  const renderCard = (request: PrintRequestResponse, isCompact: boolean, column: readonly PrintRequestResponse[] = []) => {
     const index = column.indexOf(request);
     return (
       <RequestCard
         key={request.id}
         request={request}
         isRequesterVisible
-        isStacked={isStacked}
+        isCompact={isCompact}
         liveProgress={toLiveProgress(request, printer)}
         badges={toBadges(request, toColorMatch(request, filamentOptions))}
         actions={
@@ -136,9 +150,10 @@ export function AdminBoard() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Warteschlange</h1>
-          <p className="text-sm text-muted-foreground">
-            {openCount === 1 ? '1 offener Wunsch' : `${openCount} offene Wünsche`}
+          {/* Der große Titel benennt immer den gerade gewählten Bereich */}
+          <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.022em] sm:text-[2rem]">{TAB_TITLES[tab]}</h1>
+          <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">
+            {toTabSubtitle(tab, openCount, archived.length)}
           </p>
         </div>
         <Button onClick={() => setIsFormOpen(true)}>
@@ -150,44 +165,90 @@ export function AdminBoard() {
 
       {error !== null && <p className="text-sm text-destructive">{error}</p>}
 
-      <Tabs defaultValue="board">
-        <TabsList>
-          <TabsTrigger value="board">
-            <LayoutGridIcon /> Board
-          </TabsTrigger>
+      <Tabs value={tab} onValueChange={(value) => setTab(value as BoardTab)}>
+        <TabsList className="w-full sm:w-fit sm:self-start">
+          <TabsTrigger value="board">Board</TabsTrigger>
           <TabsTrigger value="archive">
-            <ArchiveIcon /> Archiv ({archived.length})
+            Archiv <span className="text-muted-foreground tabular-nums">{archived.length}</span>
           </TabsTrigger>
-          <TabsTrigger value="filament">
-            <SpoolIcon /> Filament
-          </TabsTrigger>
-          <TabsTrigger value="statistics">
-            <ChartColumnIcon /> Statistik
-          </TabsTrigger>
+          <TabsTrigger value="filament">Filament</TabsTrigger>
+          <TabsTrigger value="statistics">Statistik</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="board" className="mt-4">
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-            {BOARD_COLUMNS.map((status) => {
-              const columnRequests = all.filter((request) => request.status === status);
-              return (
-                <section key={status} className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
-                    <StatusBadge status={status} />
-                    <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                      {columnRequests.length}
-                    </span>
-                  </div>
-                  {requests === null && <RequestCardSkeleton />}
-                  {requests !== null && columnRequests.length === 0 && (
-                    <div className="rounded-xl border border-dashed p-6 text-center text-xs text-muted-foreground">
-                      Nichts hier
-                    </div>
+        <TabsContent value="board" className="mt-4 flex flex-col gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative sm:w-72">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                aria-label="Wünsche durchsuchen"
+                placeholder="Titel, Name, Farbe …"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="bg-[color-mix(in_oklab,var(--foreground)_7%,transparent)] pl-9 focus-visible:bg-card dark:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)]"
+              />
+            </div>
+
+            {/* Unterhalb von xl passt nur eine Spalte sinnvoll nebeneinander, daher umschaltbar */}
+            <div
+              role="tablist"
+              aria-label="Spalte wählen"
+              className="flex w-full overflow-x-auto rounded-[0.5625rem] bg-[color-mix(in_oklab,var(--foreground)_7%,transparent)] p-0.5 sm:w-fit xl:hidden dark:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)]"
+            >
+              {BOARD_COLUMNS.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  role="tab"
+                  aria-selected={status === activeColumn}
+                  onClick={() => setSelectedColumn(status)}
+                  className={cn(
+                    'inline-flex h-8 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-[0.4375rem] px-3 text-[0.8125rem] font-medium transition-[background-color,color,box-shadow] duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/40',
+                    status === activeColumn
+                      ? 'bg-card text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.1),0_1px_1px_rgb(0_0_0/0.04)] dark:bg-[#636366]'
+                      : 'text-foreground/70 hover:text-foreground dark:text-muted-foreground',
                   )}
-                  {status === 'accepted' && toBatchGroups(columnRequests).map((group) => (
-                    <BatchSuggestion key={group.key} group={group} onPrintAll={printBatch} />
-                  ))}
-                  {columnRequests.map((request) => renderCard(request, true, columnRequests))}
+                >
+                  {STATUS_LABELS[status]}
+                  <span className="text-muted-foreground tabular-nums dark:text-foreground/70">{toColumn(status).length}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-4 xl:grid-cols-4">
+            {BOARD_COLUMNS.map((status) => {
+              const columnRequests = toColumn(status);
+              return (
+                <section
+                  key={status}
+                  aria-label={STATUS_LABELS[status]}
+                  className={cn(
+                    'min-w-0 flex-col xl:flex xl:max-h-[calc(100svh-7rem)]',
+                    status === activeColumn ? 'flex' : 'hidden',
+                  )}
+                >
+                  <h2 className="hidden items-center gap-2 px-1 pb-2.5 text-[0.9375rem] font-semibold xl:flex">
+                    <StatusDot status={status} />
+                    {STATUS_LABELS[status]}
+                    <span className="font-normal text-muted-foreground tabular-nums">{columnRequests.length}</span>
+                  </h2>
+                  <div className="-mx-1 flex flex-col gap-2 px-1 pb-2 xl:overflow-y-auto [&>*]:shrink-0">
+                    {requests !== null && columnRequests.length === 0 && (
+                      <p className="rounded-xl border border-dashed border-input px-4 py-8 text-center text-[0.8125rem] text-muted-foreground">
+                        {isSearching ? 'Keine Treffer' : 'Keine Wünsche'}
+                      </p>
+                    )}
+                    {status === 'accepted' && !isSearching && toBatchGroups(columnRequests).map((group) => (
+                      <BatchSuggestion key={group.key} group={group} onPrintAll={printBatch} />
+                    ))}
+                    {(requests === null || columnRequests.length > 0) && (
+                      <RequestGroup>
+                        {requests === null && <RequestCardSkeleton />}
+                        {columnRequests.map((request) => renderCard(request, true, columnRequests))}
+                      </RequestGroup>
+                    )}
+                  </div>
                 </section>
               );
             })}
@@ -195,10 +256,12 @@ export function AdminBoard() {
         </TabsContent>
 
         <TabsContent value="archive" className="mt-4">
-          <div className="grid gap-3 lg:grid-cols-2">
-            {archived.length === 0 && <p className="text-sm text-muted-foreground">Das Archiv ist leer.</p>}
-            {archived.map((request) => renderCard(request, false))}
-          </div>
+          {archived.length === 0 && (
+            <p className="py-10 text-center text-[0.9375rem] text-muted-foreground">
+              Abgeholte und abgelehnte Wünsche landen hier.
+            </p>
+          )}
+          {archived.length > 0 && <RequestGroup>{archived.map((request) => renderCard(request, false))}</RequestGroup>}
         </TabsContent>
 
         <TabsContent value="filament" className="mt-4">
@@ -249,16 +312,39 @@ export function AdminBoard() {
   );
 }
 
+type BoardTab = 'board' | 'archive' | 'filament' | 'statistics';
+
+const TAB_TITLES: Record<BoardTab, string> = {
+  board: 'Warteschlange',
+  archive: 'Archiv',
+  filament: 'Filament',
+  statistics: 'Statistik',
+};
+
+function toTabSubtitle(tab: BoardTab, openCount: number, archivedCount: number): string {
+  if (tab === 'board') return openCount === 1 ? '1 offener Wunsch' : `${openCount} offene Wünsche`;
+  if (tab === 'archive') return archivedCount === 1 ? '1 erledigter Wunsch' : `${archivedCount} erledigte Wünsche`;
+  if (tab === 'filament') return 'Spulen im Drucker und in der Bibliothek';
+  return 'Wünsche, Drucke und Verbrauch';
+}
+
 /** Status, bei denen die Farbe noch eine Rolle spielt */
 const COLOR_RELEVANT_STATUSES = new Set(['new', 'accepted', 'printing']);
 
 type ColorMatch = { kind: 'loaded'; slot: string | null } | { kind: 'swap' } | null;
 
-/** Steckt die gewünschte Farbe gerade im AMS? Ohne Drucker oder bei "egal" keine Aussage (null) */
+/**
+ * Stecken alle gewünschten Farben gerade im AMS? Ohne Drucker oder wenn alles "egal" ist, keine Aussage (null).
+ * Bei mehrfarbigen Wünschen muss jede festgelegte Farbe geladen sein.
+ */
 function toColorMatch(request: PrintRequestResponse, options: FilamentOption[] | null): ColorMatch {
-  if (options === null || request.color === '' || !COLOR_RELEVANT_STATUSES.has(request.status)) return null;
-  const loaded = findLoadedOption(request.color, options);
-  return loaded === null ? { kind: 'swap' } : { kind: 'loaded', slot: loaded.slot };
+  const colors = request.colors.filter((color) => color !== '');
+  if (options === null || colors.length === 0 || !COLOR_RELEVANT_STATUSES.has(request.status)) return null;
+
+  const loaded = colors.map((color) => findLoadedOption(color, options));
+  if (loaded.some((option) => option === null)) return { kind: 'swap' };
+  const slots = loaded.flatMap((option) => (option?.slot === null || option === null ? [] : [option.slot]));
+  return { kind: 'loaded', slot: slots.length === 0 ? null : slots.join(', ') };
 }
 
 function toBadges(request: PrintRequestResponse, colorMatch: ColorMatch): ReactNode {
@@ -271,12 +357,12 @@ function toBadges(request: PrintRequestResponse, colorMatch: ColorMatch): ReactN
         </Badge>
       )}
       {colorMatch?.kind === 'loaded' && (
-        <Badge variant="outline" className="border-emerald-500/40 text-emerald-700 dark:text-emerald-400">
+        <Badge className="bg-success/10 text-success">
           <CheckIcon data-icon="inline-start" /> Im AMS{colorMatch.slot !== null && ` · ${colorMatch.slot}`}
         </Badge>
       )}
       {colorMatch?.kind === 'swap' && (
-        <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-400">
+        <Badge className="bg-warning/10 text-warning">
           <RefreshCwIcon data-icon="inline-start" /> Spule wechseln
         </Badge>
       )}

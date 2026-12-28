@@ -1,14 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookmarkIcon, CheckIcon, InfoIcon, Link2Icon, Loader2Icon, MinusIcon, PlusIcon, SendIcon, TriangleAlertIcon } from 'lucide-react';
+import { CheckIcon, InfoIcon, Link2Icon, Loader2Icon, MinusIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { MAX_QUANTITY, type PreviewResponse, type PrintRequestResponse } from '../../shared/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { createPrintRequest, loadPreview } from '../apiClient';
 import { FilamentColorPicker } from '../Filament/FilamentColorPicker';
+import { MultiColorPicker } from '../Filament/MultiColorPicker';
 import { ModelThumbnail } from './ModelThumbnail';
 
 /** Wartezeit nach der letzten Eingabe, bevor die Vorschau geladen wird */
@@ -37,7 +39,9 @@ type PreviewResult = { input: string; preview: PreviewResponse | null };
 export function RequestForm({ onCreated, isSaveAllowed = false }: Props) {
   const [url, setUrl] = useState('');
   const [editedTitle, setEditedTitle] = useState<string | null>(null);
-  const [color, setColor] = useState('');
+  const [colors, setColors] = useState<string[]>(['']);
+  /** Mehrfarbiges Modell trotzdem in einer Farbe drucken */
+  const [isSingleColor, setIsSingleColor] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState('');
   const [previewResult, setPreviewResult] = useState<PreviewResult | null>(null);
@@ -65,10 +69,17 @@ export function RequestForm({ onCreated, isSaveAllowed = false }: Props) {
 
   const preview = toPreviewState(trimmedUrl, isLinkLike, previewResult);
   const title = editedTitle ?? (preview.kind === 'ready' ? preview.preview.title : '');
+  const modelColorCount = preview.kind === 'ready' ? preview.preview.colorCount ?? 1 : 1;
+  const designColors = preview.kind === 'ready' ? preview.preview.designColors : [];
+  const isMulticolorModel = modelColorCount > 1;
+  // Die Liste wächst und schrumpft mit dem Modell; bereits gewählte Farben bleiben beim Wechsel erhalten
+  const slotCount = isMulticolorModel && !isSingleColor ? modelColorCount : 1;
+  const slotColors = Array.from({ length: slotCount }, (_, index) => colors[index] ?? '');
 
   const handleUrlChange = (value: string) => {
     setUrl(value);
     setEditedTitle(null);
+    setIsSingleColor(false);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -77,11 +88,11 @@ export function RequestForm({ onCreated, isSaveAllowed = false }: Props) {
     const isSaved = submitter?.value === SAVE_SUBMITTER;
     setIsSubmitting(true);
     try {
-      const created = await createPrintRequest({ url, title, color, quantity, note, isSaved });
+      const created = await createPrintRequest({ url, title, colors: slotColors, quantity, note, isSaved });
       onCreated(created);
       toast.success(isSaved ? 'Auf der Merkliste' : 'Wunsch abgeschickt', { description: created.title });
       handleUrlChange('');
-      setColor('');
+      setColors(['']);
       setQuantity(1);
       setNote('');
     } catch (caught) {
@@ -92,16 +103,16 @@ export function RequestForm({ onCreated, isSaveAllowed = false }: Props) {
   };
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+    <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
       <div className="grid gap-2">
         <Label htmlFor="request-url">MakerWorld-Link</Label>
         <div className="relative">
-          <Link2Icon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Link2Icon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             id="request-url"
             inputMode="url"
             autoComplete="off"
-            className="pl-8"
+            className="pl-9"
             value={url}
             onChange={(event) => handleUrlChange(event.target.value)}
             placeholder="Link oder Teilen-Text von MakerWorld"
@@ -113,17 +124,39 @@ export function RequestForm({ onCreated, isSaveAllowed = false }: Props) {
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="request-color">Farbe</Label>
-        <FilamentColorPicker id="request-color" value={color} onChange={setColor} />
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <Label htmlFor="request-color">{slotCount > 1 ? `Farben (${slotCount})` : 'Farbe'}</Label>
+          {isMulticolorModel && (
+            <Label className="font-normal text-muted-foreground">
+              <Switch size="sm" checked={isSingleColor} onCheckedChange={setIsSingleColor} />
+              Einfarbig drucken
+            </Label>
+          )}
+        </div>
+        {isMulticolorModel && !isSingleColor && (
+          <p className="text-xs text-muted-foreground">
+            Das Modell ist für {modelColorCount} Farben ausgelegt. Wähle für jede Farbe eine Spule oder lass sie offen.
+          </p>
+        )}
+        {slotCount > 1 ? (
+          <MultiColorPicker id="request-color" colors={slotColors} designColors={designColors} onChange={setColors} />
+        ) : (
+          <FilamentColorPicker
+            id="request-color"
+            value={slotColors[0] ?? ''}
+            onChange={(value) => setColors((current) => [value, ...current.slice(1)])}
+          />
+        )}
       </div>
 
       <div className="grid gap-2">
         <Label htmlFor="request-quantity">Anzahl</Label>
-        <div className="flex items-center gap-2">
+        <div className="flex w-fit items-center gap-1 rounded-[0.625rem] bg-muted p-1">
           <Button
             type="button"
-            variant="outline"
-            size="icon"
+            variant="ghost"
+            size="icon-sm"
+            className="text-foreground hover:bg-card"
             onClick={() => setQuantity((current) => Math.max(1, current - 1))}
             disabled={quantity <= 1}
             aria-label="Weniger"
@@ -137,13 +170,14 @@ export function RequestForm({ onCreated, isSaveAllowed = false }: Props) {
             max={MAX_QUANTITY}
             value={quantity}
             onChange={(event) => setQuantity(Number(event.target.value))}
-            className="w-16 text-center"
+            className="h-8 w-12 bg-transparent px-1 text-center font-semibold tabular-nums focus-visible:bg-card [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
             required
           />
           <Button
             type="button"
-            variant="outline"
-            size="icon"
+            variant="ghost"
+            size="icon-sm"
+            className="text-foreground hover:bg-card"
             onClick={() => setQuantity((current) => Math.min(MAX_QUANTITY, current + 1))}
             disabled={quantity >= MAX_QUANTITY}
             aria-label="Mehr"
@@ -166,9 +200,9 @@ export function RequestForm({ onCreated, isSaveAllowed = false }: Props) {
         />
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 pt-1 sm:flex-row">
         <Button type="submit" size="lg" className="sm:flex-1" disabled={isSubmitting || preview.kind === 'invalid'}>
-          {isSubmitting ? <Loader2Icon className="animate-spin" /> : <SendIcon />}
+          {isSubmitting && <Loader2Icon className="animate-spin" />}
           Wunsch abschicken
         </Button>
         {isSaveAllowed && (
@@ -176,10 +210,10 @@ export function RequestForm({ onCreated, isSaveAllowed = false }: Props) {
             type="submit"
             value={SAVE_SUBMITTER}
             size="lg"
-            variant="outline"
+            variant="secondary"
             disabled={isSubmitting || preview.kind === 'invalid'}
           >
-            <BookmarkIcon /> Merken
+            Merken
           </Button>
         )}
       </div>
@@ -220,8 +254,8 @@ function PreviewBox({ state, title, onTitleChange }: PreviewBoxProps) {
 
   if (state.kind === 'loading') {
     return (
-      <div className="flex items-center gap-3 rounded-lg border p-2">
-        <Skeleton className="size-12 rounded-md" />
+      <div className="flex items-center gap-3 rounded-xl bg-muted p-2">
+        <Skeleton className="size-12 rounded-lg" />
         <Skeleton className="h-4 w-40" />
       </div>
     );
@@ -231,17 +265,17 @@ function PreviewBox({ state, title, onTitleChange }: PreviewBoxProps) {
   const isGuessed = state.preview.imageUrl === null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-2">
+    <div className="flex flex-col gap-2 rounded-xl bg-muted p-2">
       <div className="flex items-center gap-3">
-        <ModelThumbnail imageUrl={state.preview.imageUrl} className="size-12 shrink-0" />
+        <ModelThumbnail imageUrl={state.preview.imageUrl} sizes="48px" className="size-12 shrink-0" />
         <Input
           aria-label="Titel des Modells"
           value={title}
           onChange={(event) => onTitleChange(event.target.value)}
           placeholder="Was ist das? z.B. Handyhalter"
-          className="h-9 flex-1 bg-background font-medium"
+          className="h-9 flex-1 bg-card font-semibold"
         />
-        {!isGuessed && <CheckIcon className="mr-1 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+        {!isGuessed && <CheckIcon className="mr-1 size-4 shrink-0 text-success" aria-label="Modell gefunden" />}
       </div>
       {isGuessed && (
         <p className="inline-flex items-center gap-1.5 px-1 text-xs text-muted-foreground">

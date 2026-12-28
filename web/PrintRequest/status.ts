@@ -21,15 +21,15 @@ export const STATUS_DESCRIPTIONS: Record<PrintRequestStatus, string> = {
   rejected: 'Wird nicht gedruckt',
 };
 
-/** Farben der Status-Badges in hellem und dunklem Modus */
-export const STATUS_BADGE_CLASSES: Record<PrintRequestStatus, string> = {
-  saved: 'bg-muted text-muted-foreground',
-  new: 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300',
-  accepted: 'bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300',
-  printing: 'bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
-  done: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
-  collected: 'bg-muted text-muted-foreground',
-  rejected: 'bg-destructive/10 text-destructive dark:bg-destructive/20',
+/** Farbe des Status-Punkts; die Farben kommen aus den Design-Tokens und passen sich dem Farbmodus an */
+export const STATUS_DOT_CLASSES: Record<PrintRequestStatus, string> = {
+  saved: 'bg-status-collected',
+  new: 'bg-status-new',
+  accepted: 'bg-status-accepted',
+  printing: 'bg-status-printing',
+  done: 'bg-status-done',
+  collected: 'bg-status-collected',
+  rejected: 'bg-status-rejected',
 };
 
 /** Nächster Schritt im Ablauf und die Beschriftung des passenden Buttons */

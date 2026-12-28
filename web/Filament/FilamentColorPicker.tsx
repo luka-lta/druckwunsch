@@ -7,7 +7,7 @@ import { toFilamentOptions, type FilamentOption } from './filamentOptions';
 import { useFilaments } from './useFilaments';
 
 /** Farbverlauf für die Option "Farbe egal" */
-const ANY_COLOR_SWATCH = 'conic-gradient(#ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444)';
+export const ANY_COLOR_SWATCH = 'conic-gradient(#ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444)';
 
 /** Feste Vorschläge, falls weder Drucker noch Bibliothek Farben liefern */
 const FALLBACK_OPTIONS: readonly FilamentOption[] = [
@@ -107,8 +107,8 @@ function ColorChip({ label, detail, swatch, isSelected, onSelect }: ColorChipPro
       onClick={onSelect}
       aria-pressed={isSelected}
       className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors hover:bg-muted',
-        isSelected && 'border-primary bg-primary/10 ring-1 ring-primary',
+        'inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-[0.8125rem] transition-[background-color,box-shadow] duration-150 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/40',
+        isSelected && 'bg-primary/10 ring-2 ring-primary hover:bg-primary/15',
       )}
     >
       <span className="size-3.5 shrink-0 rounded-full border border-black/15 dark:border-white/20" style={{ background: swatch }} />

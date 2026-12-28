@@ -90,8 +90,8 @@ export function FilamentPanel() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {printer.amsTrays.length === 0 && <p className="text-sm text-muted-foreground">Keine Spulen gemeldet.</p>}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {printer.amsTrays.length === 0 && <p className="text-[0.9375rem] text-muted-foreground">Keine Spulen gemeldet.</p>}
+            <ul className="grid gap-x-8 lg:grid-cols-2">
               {printer.amsTrays.map((tray) => (
                 <AmsTrayCard
                   key={tray.slot}
@@ -100,7 +100,7 @@ export function FilamentPanel() {
                   onAdopt={() => adoptTray(tray)}
                 />
               ))}
-            </div>
+            </ul>
           </CardContent>
         </Card>
       )}
@@ -109,10 +109,10 @@ export function FilamentPanel() {
         <CardHeader>
           <CardTitle>Bibliothek</CardTitle>
           <CardDescription>
-            Spulen, die nicht im AMS stecken. Hier vergebene Namen erscheinen auch für passende AMS-Spulen.
+            Alle Spulen. Neue Farben aus dem AMS kommen automatisch dazu; hier vergebene Namen gelten auch im AMS.
           </CardDescription>
           <CardAction>
-            <Button size="sm" onClick={() => setDialog({ kind: 'create', initial: EMPTY_FILAMENT })}>
+            <Button size="sm" variant="tinted" onClick={() => setDialog({ kind: 'create', initial: EMPTY_FILAMENT })}>
               <PlusIcon /> Spule
             </Button>
           </CardAction>
@@ -120,21 +120,24 @@ export function FilamentPanel() {
         <CardContent className="flex flex-col">
           {filaments === null && <Skeleton className="h-12 w-full" />}
           {filaments?.length === 0 && (
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-6 text-center">
-              <SpoolIcon className="size-7 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">Noch keine Spulen eingetragen.</p>
+            <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+              <SpoolIcon className="size-7 text-muted-foreground" strokeWidth={1.5} />
+              <p className="text-[0.9375rem] font-semibold">Noch keine Spulen</p>
+              <p className="max-w-xs text-[0.8125rem] text-muted-foreground">
+                Spulen aus dem AMS erscheinen hier automatisch. Weitere fügst du mit „Spule“ hinzu.
+              </p>
             </div>
           )}
           {filaments?.map((filament) => (
-            <div key={filament.id} className="flex items-center gap-3 border-b py-2.5 last:border-b-0">
+            <div key={filament.id} className="flex items-center gap-3 border-b py-2.5 pl-1 last:border-b-0">
               <span
                 className="size-6 shrink-0 rounded-full border border-black/15 dark:border-white/20"
                 style={{ background: filament.colorHex }}
               />
               <div className={cn('min-w-0 flex-1', !filament.isAvailable && 'opacity-50')}>
-                <div className="truncate text-sm font-medium">{filament.name}</div>
-                <div className="text-xs text-muted-foreground">
-                  {filament.material} · <span className="font-mono">{filament.colorHex}</span>
+                <div className="truncate text-[0.9375rem] font-medium">{filament.name}</div>
+                <div className="text-[0.8125rem] text-muted-foreground">
+                  {filament.material} · <span className="font-mono text-xs">{filament.colorHex}</span>
                 </div>
               </div>
               <Switch
@@ -197,52 +200,57 @@ function AmsTrayCard({ tray, libraryName, onAdopt }: AmsTrayCardProps) {
   const colorHex = parseColorHex(tray.colorHex);
   if (colorHex === null || tray.material === null) {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-dashed p-3 text-muted-foreground">
-        <Badge variant="outline">{tray.slot}</Badge>
-        <span className="text-sm">leer</span>
-      </div>
+      <li className="flex items-center gap-3 border-b py-3 last:border-b-0 lg:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
+        <span className="size-9 shrink-0 rounded-full border border-dashed border-muted-foreground/60" aria-hidden />
+        <span className="flex-1 text-[0.9375rem] text-muted-foreground">Leer</span>
+        <Badge variant="secondary">{tray.slot}</Badge>
+      </li>
     );
   }
 
   const isLow = tray.remainPercent !== null && tray.remainPercent < LOW_REMAIN_PERCENT;
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-lg border p-3">
+    <li className="flex flex-col gap-2 border-b py-3 last:border-b-0 lg:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
       <div className="flex items-center gap-3">
-        <span
-          className="size-9 shrink-0 rounded-full border border-black/15 shadow-inner dark:border-white/20"
-          style={{ background: colorHex }}
-        />
+        <span className="size-9 shrink-0 rounded-full border border-black/10 dark:border-white/20" style={{ background: colorHex }} aria-hidden />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium">{libraryName ?? tray.catalogName ?? toColorName(colorHex)}</div>
-          <div className="truncate text-xs text-muted-foreground">
+          <div className="truncate text-[0.9375rem] font-medium">{libraryName ?? tray.catalogName ?? toColorName(colorHex)}</div>
+          <div className="truncate text-[0.8125rem] text-muted-foreground">
             {tray.subBrand ?? tray.material}
-            {tray.catalogCode !== null && <span className="font-mono"> · {tray.catalogCode}</span>}
+            {tray.catalogCode !== null && <span className="tabular-nums"> · {tray.catalogCode}</span>}
           </div>
         </div>
-        <Badge variant="outline">{tray.slot}</Badge>
+        <Badge variant="secondary">{tray.slot}</Badge>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Progress value={tray.remainPercent ?? 0} className={cn('h-1.5', isLow && '[&>*]:bg-destructive')} />
-        <span className={cn('shrink-0 text-right text-xs tabular-nums', isLow ? 'text-destructive' : 'text-muted-foreground')}>
+      <div className="flex items-center gap-3 pl-12">
+        {/* Füllstand neutral; Rot nur, wenn die Spule fast leer ist */}
+        <Progress
+          value={tray.remainPercent ?? 0}
+          className={cn(isLow ? '[&>*]:bg-destructive' : '[&>*]:bg-muted-foreground')}
+          aria-label={`Restmenge ${tray.slot}`}
+        />
+        <span className={cn('shrink-0 text-right text-[0.8125rem] tabular-nums', isLow ? 'text-destructive' : 'text-muted-foreground')}>
           {formatRemaining(tray)}
         </span>
       </div>
 
-      <div className="flex items-center justify-between gap-2">
-        {isLow && (
-          <span className="inline-flex items-center gap-1 text-xs text-destructive">
-            <TriangleAlertIcon className="size-3" /> Fast leer
-          </span>
-        )}
-        {libraryName === null && (
-          <Button variant="ghost" size="xs" className="ml-auto" onClick={onAdopt}>
-            <BookmarkPlusIcon /> In Bibliothek
-          </Button>
-        )}
-      </div>
-    </div>
+      {(isLow || libraryName === null) && (
+        <div className="flex items-center justify-between gap-2 pl-12">
+          {isLow && (
+            <span className="inline-flex items-center gap-1 text-[0.8125rem] text-destructive">
+              <TriangleAlertIcon className="size-3.5" /> Fast leer
+            </span>
+          )}
+          {libraryName === null && (
+            <Button variant="ghost" size="sm" className="-mr-3 ml-auto text-primary hover:text-primary" onClick={onAdopt}>
+              <BookmarkPlusIcon /> In Bibliothek
+            </Button>
+          )}
+        </div>
+      )}
+    </li>
   );
 }
 

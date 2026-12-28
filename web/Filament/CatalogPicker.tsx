@@ -63,15 +63,15 @@ export function CatalogPicker({ onSelect }: Props) {
   );
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3">
+    <div className="flex flex-col gap-2 rounded-xl bg-muted p-3">
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Bambu-Katalog: Name, Material oder Nummer"
-            className="bg-background pl-8"
+            className="bg-card pl-9"
             aria-label="Bambu-Katalog durchsuchen"
           />
         </div>
@@ -101,7 +101,7 @@ export function CatalogPicker({ onSelect }: Props) {
                   onSelect(entry);
                   setQuery('');
                 }}
-                className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-muted"
+                className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-muted"
               >
                 <span
                   className="size-5 shrink-0 rounded-full border border-black/15 dark:border-white/20"

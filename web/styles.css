@@ -7,7 +7,19 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    /* Systemschrift wie in Apple-Apps; Geist auf Systemen ohne SF Pro */
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;
+    --color-status-new: var(--status-new);
+    --color-status-accepted: var(--status-accepted);
+    --color-status-printing: var(--status-printing);
+    --color-status-done: var(--status-done);
+    --color-status-collected: var(--status-collected);
+    --color-status-rejected: var(--status-rejected);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --shadow-raised: var(--elevation-raised);
+    --shadow-floating: var(--elevation-floating);
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,83 +60,155 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Designsystem nach den Apple Human Interface Guidelines, übertragen aufs Web:
+ * gruppierte Hintergründe, Haarlinien statt Rahmen, eine Akzentfarbe nur für Handlungen.
+ * Alle Farben erfüllen WCAG AA gegen den Untergrund, auf dem sie verwendet werden.
+ */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.646 0.195 41.1);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.705 0.18 47.6);
-    --chart-1: oklch(0.646 0.195 41.1); /* Diagrammfarbe, validiert gegen hellen Hintergrund */
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    color-scheme: light;
+    /* Grund und Zellen: systemGroupedBackground / secondarySystemGroupedBackground */
+    --background: #f2f2f7;
+    --foreground: #1d1d1f;
+    --card: #ffffff;
+    --card-foreground: #1d1d1f;
+    --popover: #ffffff;
+    --popover-foreground: #1d1d1f;
+    /* Akzent: gebranntes Orange, 5.6:1 mit weißer Schrift, 4.9:1 auf dem Grund */
+    --primary: #b5420b;
+    --primary-foreground: #ffffff;
+    /* Füllflächen für Eingaben, Segmente und Hover (tertiarySystemFill) */
+    --secondary: #ebebf0;
+    --secondary-foreground: #1d1d1f;
+    --muted: #ebebf0;
+    /* secondaryLabel: mindestens 4.9:1 auf Grund, Zellen und Füllflächen */
+    --muted-foreground: #636369;
+    --accent: #e5e5ea;
+    --accent-foreground: #1d1d1f;
+    --destructive: #d70015;
+    --border: #e0e0e6;
+    --input: #d6d6dd;
+    --ring: #b5420b;
+    --radius: 0.75rem;
+
+    /* Statusfarben (systemBlue, systemIndigo, …) in der barrierefreien Variante */
+    --status-new: #0a5bd8;
+    --status-accepted: #5251c9;
+    --status-printing: #b5420b;
+    --status-done: #1f7a35;
+    --status-collected: #636369;
+    --status-rejected: #d70015;
+    --success: #1f7a35;
+    --warning: #a35200;
+
+    /* Datenbalken bleiben neutral: die Akzentfarbe ist Handlungen und Live-Fortschritt vorbehalten */
+    --chart-1: #7c7c82;
+    --chart-2: #8e8e93;
+    --chart-3: #636366;
+    --chart-4: #48484a;
+    --chart-5: #3a3a3c;
+    --sidebar: #f2f2f7;
+    --sidebar-foreground: #1d1d1f;
+    --sidebar-primary: #b5420b;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e5e5ea;
+    --sidebar-accent-foreground: #1d1d1f;
+    --sidebar-border: #e0e0e6;
+    --sidebar-ring: #b5420b;
+
+    /* Tiefe: weiche, leicht versetzte Schatten für schwebende Flächen */
+    --elevation-raised: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.03);
+    --elevation-floating: 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
+    /* Materialfarbe der durchscheinenden Navigationsleiste */
+    --material-bar: rgb(242 242 247 / 0.78);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.705 0.19 47.6);
-    --primary-foreground: oklch(0.2 0.04 40);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.705 0.19 47.6);
-    --chart-1: oklch(0.66 0.185 45); /* dunklere Stufe, validiert gegen dunklen Hintergrund */
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    color-scheme: dark;
+    --background: #000000;
+    --foreground: #f5f5f7;
+    --card: #1c1c1e;
+    --card-foreground: #f5f5f7;
+    --popover: #2c2c2e;
+    --popover-foreground: #f5f5f7;
+    /* systemOrange (dunkel) mit dunkler Schrift, 8.3:1 */
+    --primary: #ff9f0a;
+    --primary-foreground: #1c1c1e;
+    --secondary: #2c2c2e;
+    --secondary-foreground: #f5f5f7;
+    --muted: #2c2c2e;
+    /* 6.3:1 auf Zellen */
+    --muted-foreground: #a1a1a6;
+    --accent: #3a3a3c;
+    --accent-foreground: #f5f5f7;
+    --destructive: #ff6961;
+    --border: #2c2c2e;
+    --input: #3a3a3c;
+    --ring: #ff9f0a;
+
+    --status-new: #409cff;
+    --status-accepted: #7d7aff;
+    --status-printing: #ff9f0a;
+    --status-done: #30d158;
+    --status-collected: #a1a1a6;
+    --status-rejected: #ff6961;
+    --success: #30d158;
+    --warning: #ffb340;
+
+    --chart-1: #8e8e93;
+    --chart-2: #8e8e93;
+    --chart-3: #aeaeb2;
+    --chart-4: #c7c7cc;
+    --chart-5: #d1d1d6;
+    --sidebar: #1c1c1e;
+    --sidebar-foreground: #f5f5f7;
+    --sidebar-primary: #ff9f0a;
+    --sidebar-primary-foreground: #1c1c1e;
+    --sidebar-accent: #2c2c2e;
+    --sidebar-accent-foreground: #f5f5f7;
+    --sidebar-border: #2c2c2e;
+    --sidebar-ring: #ff9f0a;
+
+    --elevation-raised: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --elevation-floating: 0 12px 32px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
+    --material-bar: rgb(22 22 23 / 0.72);
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border outline-ring/50;
     }
-  body {
-    @apply bg-background text-foreground;
+    html {
+        @apply font-sans;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
     }
-  html {
-    @apply font-sans;
+    body {
+        @apply bg-background text-foreground;
+        font-size: 0.9375rem;
+        line-height: 1.4;
+        letter-spacing: -0.006em;
+        caret-color: var(--primary);
+    }
+    ::selection {
+        background: color-mix(in oklab, var(--primary) 24%, transparent);
+    }
+    :focus-visible {
+        outline-offset: 2px;
+    }
+    /* Zahlen in Statusangaben und Tabellen springen beim Aktualisieren nicht */
+    progress, time, [data-numeric] {
+        font-variant-numeric: tabular-nums;
+    }
+    * {
+        scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+        scrollbar-width: thin;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
     }
 }

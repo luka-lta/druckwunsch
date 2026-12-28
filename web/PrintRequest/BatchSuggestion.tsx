@@ -24,20 +24,20 @@ export function BatchSuggestion({ group, onPrintAll }: Props) {
   };
 
   return (
-    <Card size="sm" className="border-dashed bg-primary/5 ring-primary/30">
+    <Card size="sm">
       <CardContent className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <Layers3Icon className="size-4 text-primary" />
-          Sammeldruck: {group.requests.length} Wünsche in {group.colorLabel}
+        <div className="flex items-start gap-2 text-[0.9375rem] leading-snug font-semibold">
+          <Layers3Icon className="mt-0.5 size-4 shrink-0 text-primary" />
+          <span>Sammeldruck: {group.requests.length} Wünsche in {group.colorLabel}</span>
         </div>
-        <ul className="text-xs text-muted-foreground">
+        <ul className="flex flex-col gap-0.5 text-[0.8125rem] text-muted-foreground">
           {group.requests.map((request) => (
             <li key={request.id} className="truncate">
               {request.quantity}× {request.title} · {request.requesterName}
             </li>
           ))}
         </ul>
-        <Button size="sm" onClick={() => void handleClick()} disabled={isRunning}>
+        <Button size="sm" variant="tinted" className="mt-1 self-start" onClick={() => void handleClick()} disabled={isRunning}>
           {isRunning ? <Loader2Icon className="animate-spin" /> : <PrinterIcon />}
           Alle zusammen drucken ({pieceCount} Teile)
         </Button>

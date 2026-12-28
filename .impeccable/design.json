@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T12:14:23+00:00",
+  "title": "Design System: Druckwunsch",
+  "extensions": {
+    "colorMeta": {
+      "tint": {
+        "role": "primary",
+        "displayName": "Burnt Orange Tint",
+        "darkValue": "#ff9f0a",
+        "canonical": "#b5420b",
+        "oklch": "oklch(53.3% 0.160 41)",
+        "tonalRamp": [
+          "oklch(15% 0.082 41)",
+          "oklch(26% 0.125 41)",
+          "oklch(38% 0.151 41)",
+          "oklch(49% 0.160 41)",
+          "oklch(61% 0.153 41)",
+          "oklch(72% 0.129 41)",
+          "oklch(84% 0.088 41)",
+          "oklch(95% 0.031 41)"
+        ]
+      },
+      "tint-foreground": {
+        "role": "primary",
+        "displayName": "On Tint",
+        "darkValue": "#1c1c1e"
+      },
+      "grouped-ground": {
+        "role": "neutral",
+        "displayName": "Grouped Ground",
+        "darkValue": "#000000",
+        "canonical": "#f2f2f7",
+        "oklch": "oklch(96.3% 0.007 286)",
+        "tonalRamp": [
+          "oklch(15% 0.007 286)",
+          "oklch(26% 0.007 286)",
+          "oklch(38% 0.007 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.007 286)",
+          "oklch(84% 0.007 286)",
+          "oklch(95% 0.007 286)"
+        ]
+      },
+      "cell": {
+        "role": "neutral",
+        "displayName": "Cell White",
+        "darkValue": "#1c1c1e",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "label": {
+        "role": "neutral",
+        "displayName": "Label",
+        "darkValue": "#f5f5f7",
+        "canonical": "#1d1d1f",
+        "oklch": "oklch(23.2% 0.004 286)",
+        "tonalRamp": [
+          "oklch(15% 0.003 286)",
+          "oklch(26% 0.004 286)",
+          "oklch(38% 0.004 286)",
+          "oklch(49% 0.004 286)",
+          "oklch(61% 0.004 286)",
+          "oklch(72% 0.004 286)",
+          "oklch(84% 0.003 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "secondary-label": {
+        "role": "neutral",
+        "displayName": "Secondary Label",
+        "darkValue": "#a1a1a6",
+        "canonical": "#636369",
+        "oklch": "oklch(50.2% 0.009 286)",
+        "tonalRamp": [
+          "oklch(15% 0.005 286)",
+          "oklch(26% 0.007 286)",
+          "oklch(38% 0.009 286)",
+          "oklch(49% 0.009 286)",
+          "oklch(61% 0.009 286)",
+          "oklch(72% 0.008 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ]
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Tertiary Fill",
+        "darkValue": "#2c2c2e",
+        "canonical": "#ebebf0",
+        "oklch": "oklch(94.1% 0.007 286)",
+        "tonalRamp": [
+          "oklch(15% 0.007 286)",
+          "oklch(26% 0.007 286)",
+          "oklch(38% 0.007 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.007 286)",
+          "oklch(84% 0.007 286)",
+          "oklch(95% 0.006 286)"
+        ]
+      },
+      "fill-pressed": {
+        "role": "neutral",
+        "displayName": "Pressed Fill",
+        "darkValue": "#3a3a3c",
+        "canonical": "#e5e5ea",
+        "oklch": "oklch(92.3% 0.007 286)",
+        "tonalRamp": [
+          "oklch(15% 0.007 286)",
+          "oklch(26% 0.007 286)",
+          "oklch(38% 0.007 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.007 286)",
+          "oklch(84% 0.007 286)",
+          "oklch(95% 0.005 286)"
+        ]
+      },
+      "separator": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "darkValue": "#2c2c2e",
+        "canonical": "#e0e0e6",
+        "oklch": "oklch(90.8% 0.008 286)",
+        "tonalRamp": [
+          "oklch(15% 0.008 286)",
+          "oklch(26% 0.008 286)",
+          "oklch(38% 0.008 286)",
+          "oklch(49% 0.008 286)",
+          "oklch(61% 0.008 286)",
+          "oklch(72% 0.008 286)",
+          "oklch(84% 0.008 286)",
+          "oklch(95% 0.005 286)"
+        ]
+      },
+      "field-stroke": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "darkValue": "#3a3a3c",
+        "canonical": "#d6d6dd",
+        "oklch": "oklch(87.8% 0.010 286)",
+        "tonalRamp": [
+          "oklch(15% 0.010 286)",
+          "oklch(26% 0.010 286)",
+          "oklch(38% 0.010 286)",
+          "oklch(49% 0.010 286)",
+          "oklch(61% 0.010 286)",
+          "oklch(72% 0.010 286)",
+          "oklch(84% 0.010 286)",
+          "oklch(95% 0.004 286)"
+        ]
+      },
+      "destructive": {
+        "role": "secondary",
+        "displayName": "Signal Red",
+        "darkValue": "#ff6961",
+        "canonical": "#d70015",
+        "oklch": "oklch(55.3% 0.225 27)",
+        "tonalRamp": [
+          "oklch(15% 0.116 27)",
+          "oklch(26% 0.177 27)",
+          "oklch(38% 0.215 27)",
+          "oklch(49% 0.225 27)",
+          "oklch(61% 0.218 27)",
+          "oklch(72% 0.183 27)",
+          "oklch(84% 0.125 27)",
+          "oklch(95% 0.043 27)"
+        ]
+      },
+      "status-new": {
+        "role": "secondary",
+        "displayName": "Accessible Blue",
+        "darkValue": "#409cff",
+        "canonical": "#0a5bd8",
+        "oklch": "oklch(51.0% 0.205 260)",
+        "tonalRamp": [
+          "oklch(15% 0.104 260)",
+          "oklch(26% 0.159 260)",
+          "oklch(38% 0.193 260)",
+          "oklch(49% 0.205 260)",
+          "oklch(61% 0.195 260)",
+          "oklch(72% 0.165 260)",
+          "oklch(84% 0.112 260)",
+          "oklch(95% 0.039 260)"
+        ]
+      },
+      "status-accepted": {
+        "role": "secondary",
+        "displayName": "Accessible Indigo",
+        "darkValue": "#7d7aff",
+        "canonical": "#5251c9",
+        "oklch": "oklch(50.6% 0.181 278)",
+        "tonalRamp": [
+          "oklch(15% 0.093 278)",
+          "oklch(26% 0.141 278)",
+          "oklch(38% 0.171 278)",
+          "oklch(49% 0.181 278)",
+          "oklch(61% 0.173 278)",
+          "oklch(72% 0.146 278)",
+          "oklch(84% 0.100 278)",
+          "oklch(95% 0.034 278)"
+        ]
+      },
+      "status-done": {
+        "role": "secondary",
+        "displayName": "Accessible Green",
+        "darkValue": "#30d158",
+        "canonical": "#1f7a35",
+        "oklch": "oklch(51.1% 0.134 147)",
+        "tonalRamp": [
+          "oklch(15% 0.068 147)",
+          "oklch(26% 0.104 147)",
+          "oklch(38% 0.126 147)",
+          "oklch(49% 0.134 147)",
+          "oklch(61% 0.128 147)",
+          "oklch(72% 0.108 147)",
+          "oklch(84% 0.073 147)",
+          "oklch(95% 0.025 147)"
+        ]
+      },
+      "warning": {
+        "role": "secondary",
+        "displayName": "Amber",
+        "darkValue": "#ffb340",
+        "canonical": "#a35200",
+        "oklch": "oklch(52.8% 0.131 55)",
+        "tonalRamp": [
+          "oklch(15% 0.067 55)",
+          "oklch(26% 0.102 55)",
+          "oklch(38% 0.124 55)",
+          "oklch(49% 0.131 55)",
+          "oklch(61% 0.126 55)",
+          "oklch(72% 0.106 55)",
+          "oklch(84% 0.072 55)",
+          "oklch(95% 0.025 55)"
+        ]
+      },
+      "chart-neutral": {
+        "role": "neutral",
+        "displayName": "Chart Neutral",
+        "darkValue": "#8e8e93",
+        "canonical": "#7c7c82",
+        "oklch": "oklch(58.8% 0.009 286)",
+        "tonalRamp": [
+          "oklch(15% 0.005 286)",
+          "oklch(26% 0.007 286)",
+          "oklch(38% 0.009 286)",
+          "oklch(49% 0.009 286)",
+          "oklch(61% 0.009 286)",
+          "oklch(72% 0.008 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ]
+      },
+      "material-bar": {
+        "role": "neutral",
+        "displayName": "Bar Material",
+        "darkValue": "rgb(22 22 23 / 0.72)"
+      }
+    },
+    "typographyMeta": {
+      "large-title": {
+        "displayName": "Large Title",
+        "purpose": "One per view, names the current area; 2rem from sm."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings in the family view."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles and the nav-bar wordmark."
+      },
+      "body-emphasis": {
+        "displayName": "Body Emphasis",
+        "purpose": "Request titles, column headers, printer state line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Document base size; inputs at 16px below md."
+      },
+      "footnote": {
+        "displayName": "Footnote",
+        "purpose": "Row metadata, progress readouts, segment labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status-dot labels and badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "elevation-raised",
+        "value": "0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.03)",
+        "darkValue": "0 0 0 1px rgb(255 255 255 / 0.04)",
+        "purpose": "Every cell group and card at rest."
+      },
+      {
+        "name": "elevation-floating",
+        "value": "0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06)",
+        "darkValue": "0 12px 32px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06)",
+        "purpose": "Surfaces that hover above the page (login app tile)."
+      },
+      {
+        "name": "segment-selected",
+        "value": "0 1px 3px rgb(0 0 0 / 0.1), 0 1px 1px rgb(0 0 0 / 0.04)",
+        "purpose": "The selected segment of a segmented control; the only state shadow."
+      }
+    ],
+    "materials": [
+      {
+        "name": "material-bar",
+        "value": "background: rgb(242 242 247 / 0.78); backdrop-filter: blur(24px) saturate(1.5)",
+        "darkValue": "background: rgb(22 22 23 / 0.72)",
+        "purpose": "Sticky translucent navigation bar."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-quint",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Progress indicator movement (500ms)."
+      },
+      {
+        "name": "control-transition",
+        "value": "150ms ease-out",
+        "purpose": "Button and field background/colour/ring changes."
+      },
+      {
+        "name": "segment-transition",
+        "value": "200ms ease-out",
+        "purpose": "Segmented-control selection changes."
+      },
+      {
+        "name": "press",
+        "value": "opacity 0.7",
+        "purpose": "UIKit-style highlight on press."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations collapse to 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px",
+        "purpose": "Gutter 24px, large title 2rem, fixed-width search."
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Field text drops from 16px to 15px."
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Statistics figures grow to large-title size."
+      },
+      {
+        "name": "xl",
+        "value": "1280px",
+        "purpose": "Board shows four columns; column switcher hides."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single filled tint action per view, e.g. \"Neuer Wunsch\".",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg> Neuer Wunsch</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border:1px solid transparent;border-radius:12px;font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;font-size:0.875rem;font-weight:500;cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out,opacity 150ms ease-out,box-shadow 150ms ease-out;outline:none;background:var(--primary,#b5420b);color:var(--primary-foreground,#fff);} .ds-btn-primary:hover{background:color-mix(in oklab,var(--primary,#b5420b),black 8%);} .ds-btn-primary:focus-visible{border-color:var(--ring,#b5420b);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring,#b5420b) 40%,transparent);} .ds-btn-primary:active{opacity:0.7;}"
+    },
+    {
+      "name": "Tinted Button",
+      "kind": "button",
+      "refersTo": "button-tinted",
+      "description": "The next-step action inside a list row (Annehmen, Druck starten, Fertig).",
+      "html": "<button class=\"ds-btn-tinted\">Druck starten</button>",
+      "css": ".ds-btn-tinted{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border:1px solid transparent;border-radius:12px;font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;font-size:0.875rem;font-weight:500;cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out,opacity 150ms ease-out,box-shadow 150ms ease-out;outline:none;height:32px;padding:0 12px;border-radius:10px;font-size:0.8125rem;background:color-mix(in oklab,var(--primary,#b5420b) 10%,transparent);color:var(--primary,#b5420b);} .ds-btn-tinted:hover{background:color-mix(in oklab,var(--primary,#b5420b) 15%,transparent);} .ds-btn-tinted:focus-visible{border-color:var(--ring,#b5420b);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring,#b5420b) 40%,transparent);} .ds-btn-tinted:active{opacity:0.7;}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet toolbar and menu trigger; secondary-label text that fills on hover.",
+      "html": "<button class=\"ds-btn-ghost\">Ablehnen</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border:1px solid transparent;border-radius:12px;font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;font-size:0.875rem;font-weight:500;cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out,opacity 150ms ease-out,box-shadow 150ms ease-out;outline:none;height:32px;padding:0 12px;border-radius:10px;font-size:0.8125rem;background:transparent;color:var(--muted-foreground,#636369);} .ds-btn-ghost:hover{background:var(--muted,#ebebf0);color:var(--foreground,#1d1d1f);} .ds-btn-ghost:focus-visible{border-color:var(--ring,#b5420b);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring,#b5420b) 40%,transparent);} .ds-btn-ghost:active{opacity:0.7;}"
+    },
+    {
+      "name": "Filled Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "iOS-style filled field; no stroke at rest, turns cell white with a tint ring on focus.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"MakerWorld-Link einfügen\" />",
+      "css": ".ds-input{height:40px;width:100%;max-width:320px;padding:4px 12px;border:1px solid transparent;border-radius:10px;background:var(--muted,#ebebf0);color:var(--foreground,#1d1d1f);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;font-size:0.9375rem;outline:none;transition:background-color 150ms,border-color 150ms,box-shadow 150ms;} .ds-input::placeholder{color:var(--muted-foreground,#636369);} .ds-input:focus-visible{background:var(--card,#fff);border-color:var(--ring,#b5420b);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring,#b5420b) 50%,transparent);}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segmented-control",
+      "description": "Switches top-level areas and, below xl, board columns.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button class=\"ds-seg-item\" aria-selected=\"true\">Board</button><button class=\"ds-seg-item\">Archiv <span class=\"ds-seg-count\">12</span></button><button class=\"ds-seg-item\">Filament</button><button class=\"ds-seg-item\">Statistik</button></div>",
+      "css": ".ds-seg{display:inline-flex;height:36px;padding:2px;border-radius:9px;background:color-mix(in oklab,var(--foreground,#1d1d1f) 7%,transparent);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;} .ds-seg-item{display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:color-mix(in oklab,var(--foreground,#1d1d1f) 70%,transparent);font:500 0.8125rem/1 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;cursor:pointer;transition:background-color 200ms ease-out,color 200ms ease-out,box-shadow 200ms ease-out;outline:none;} .ds-seg-item:hover{color:var(--foreground,#1d1d1f);} .ds-seg-item:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--ring,#b5420b) 40%,transparent);} .ds-seg-item[aria-selected=true]{background:var(--card,#fff);color:var(--foreground,#1d1d1f);box-shadow:0 1px 3px rgb(0 0 0/0.1),0 1px 1px rgb(0 0 0/0.04);} .ds-seg-count{color:var(--muted-foreground,#636369);font-variant-numeric:tabular-nums;}"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Sticky translucent material bar; wordmark left, account pill right.",
+      "html": "<header class=\"ds-bar\"><div class=\"ds-bar-brand\"><span class=\"ds-bar-glyph\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/></svg></span>Druckwunsch</div><button class=\"ds-bar-account\"><span class=\"ds-bar-avatar\">LM</span>Lena</button></header>",
+      "css": ".ds-bar{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;background:var(--material-bar,rgb(242 242 247/0.78));backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border-bottom:1px solid color-mix(in oklab,var(--border,#e0e0e6) 70%,transparent);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;} .ds-bar-brand{display:flex;align-items:center;gap:8px;font-size:1.0625rem;font-weight:600;letter-spacing:-0.015em;color:var(--foreground,#1d1d1f);} .ds-bar-glyph{display:inline-flex;color:var(--primary,#b5420b);} .ds-bar-account{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 4px;border:0;border-radius:9999px;background:transparent;color:var(--foreground,#1d1d1f);font:500 0.875rem -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;cursor:pointer;transition:background-color 150ms;} .ds-bar-account:hover{background:var(--muted,#ebebf0);} .ds-bar-account:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklab,var(--ring,#b5420b) 40%,transparent);} .ds-bar-avatar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:var(--accent,#e5e5ea);font-size:0.75rem;font-weight:600;}"
+    },
+    {
+      "name": "Cell Group with Request Rows",
+      "kind": "card",
+      "refersTo": "cell-group",
+      "description": "Inset grouped list; rows divided by hairlines that start after the thumbnail.",
+      "html": "<div class=\"ds-group\"><div class=\"ds-row\"><div class=\"ds-thumb\"></div><div class=\"ds-row-text\"><a class=\"ds-row-title\" href=\"#\">Kabelhalter für den Schreibtisch</a><p class=\"ds-row-meta\">Lena · 2 Stück · 28.12., 14:05</p><p class=\"ds-row-meta\">PLA Basic Schwarz</p></div><span class=\"ds-status\"><span class=\"ds-dot\" style=\"background:var(--status-new,#0a5bd8)\"></span>Neu</span></div><div class=\"ds-row\"><div class=\"ds-thumb\"></div><div class=\"ds-row-text\"><a class=\"ds-row-title\" href=\"#\">Pflanzentopf, gerippt</a><p class=\"ds-row-meta\">Jonas · 1 Stück · 27.12., 09:40</p><p class=\"ds-row-meta\">Farbe egal</p></div><span class=\"ds-status\"><span class=\"ds-dot\" style=\"background:var(--status-accepted,#5251c9)\"></span>Angenommen</span></div></div>",
+      "css": ".ds-group{max-width:520px;overflow:hidden;border-radius:16.8px;background:var(--card,#fff);color:var(--card-foreground,#1d1d1f);box-shadow:var(--elevation-raised,0 1px 2px rgb(0 0 0/0.04),0 1px 1px rgb(0 0 0/0.03));font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;} .ds-row{position:relative;display:flex;align-items:flex-start;gap:16px;padding:14px 16px;} .ds-row+.ds-row::before{content:'';position:absolute;top:0;left:104px;right:0;height:1px;background:var(--border,#e0e0e6);} .ds-thumb{flex:none;width:72px;height:72px;border-radius:12px;background:var(--muted,#ebebf0);} .ds-row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;} .ds-row-title{color:inherit;text-decoration:none;font-size:0.9375rem;font-weight:600;letter-spacing:-0.01em;line-height:1.375;border-radius:4px;outline:none;} .ds-row-title:hover{color:var(--primary,#b5420b);} .ds-row-title:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--ring,#b5420b) 40%,transparent);} .ds-row-meta{margin:0;font-size:0.8125rem;color:var(--muted-foreground,#636369);} .ds-status{display:inline-flex;align-items:center;gap:6px;margin-top:2px;font-size:0.75rem;font-weight:500;color:var(--muted-foreground,#636369);} .ds-dot{width:8px;height:8px;border-radius:9999px;flex:none;}"
+    },
+    {
+      "name": "Status Label",
+      "kind": "chip",
+      "refersTo": "status-label",
+      "description": "Status as a system-colour dot plus word; colour never carries meaning alone.",
+      "html": "<span class=\"ds-status-label\" tabindex=\"0\"><span class=\"ds-status-dot\" style=\"background:var(--status-printing,#b5420b)\"></span>Druckt</span> <span class=\"ds-status-label\" tabindex=\"0\"><span class=\"ds-status-dot\" style=\"background:var(--status-done,#1f7a35)\"></span>Fertig</span>",
+      "css": ".ds-status-label{display:inline-flex;align-items:center;gap:6px;margin-right:12px;border-radius:6px;font:500 0.75rem -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;color:var(--muted-foreground,#636369);outline:none;} .ds-status-label:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--ring,#b5420b) 40%,transparent);} .ds-status-dot{width:8px;height:8px;border-radius:9999px;flex:none;}"
+    },
+    {
+      "name": "Printer Live Strip",
+      "kind": "custom",
+      "refersTo": "progress-track",
+      "description": "Signature: live printer state with the shared thin-tint progress language and tabular readouts.",
+      "html": "<div class=\"ds-live\" role=\"status\"><div class=\"ds-live-icon\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/></svg></div><div class=\"ds-live-body\"><div class=\"ds-live-head\"><span><b>Druckt gerade</b><span class=\"ds-live-job\"> · Pflanzentopf</span></span><b class=\"ds-num\">42 %</b></div><div class=\"ds-track\"><div class=\"ds-track-fill\" style=\"transform:translateX(-58%)\"></div></div><div class=\"ds-live-meta ds-num\">noch 1 h 5 min · Schicht 84/200</div></div></div>",
+      "css": ".ds-live{display:flex;align-items:center;gap:12px;max-width:520px;padding:12px 16px;border-radius:16.8px;background:var(--card,#fff);box-shadow:var(--elevation-raised,0 1px 2px rgb(0 0 0/0.04),0 1px 1px rgb(0 0 0/0.03));font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Variable', system-ui, sans-serif;color:var(--foreground,#1d1d1f);} .ds-live-icon{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:10px;background:color-mix(in oklab,var(--primary,#b5420b) 12%,transparent);color:var(--primary,#b5420b);} .ds-live-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;} .ds-live-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:0.9375rem;} .ds-live-head b{font-weight:600;} .ds-live-job{color:var(--muted-foreground,#636369);} .ds-num{font-variant-numeric:tabular-nums;} .ds-track{height:4px;overflow:hidden;border-radius:9999px;background:var(--muted,#ebebf0);} .ds-track-fill{height:100%;border-radius:9999px;background:var(--primary,#b5420b);transition:transform 500ms cubic-bezier(0.22,1,0.36,1);} .ds-live-meta{font-size:0.8125rem;color:var(--muted-foreground,#636369);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Grouped List",
+    "overview": "Druckwunsch borrows the Apple Human Interface Guidelines and brings them to the browser. Content comes first and the chrome stays quiet. Screens are made of grouped inset lists on a cool grey ground. White cells sit on that ground, hairlines separate the rows, and text falls into three tiers: label, secondary label and placeholder. One burnt-orange tint means \"act here\". It colours the next step, live print progress, the caret and the focus ring. Everything else is neutral.\n\nDensity is moderate and phone-first. Family members mostly arrive on a phone browser, so every row is readable at one column. The admin board widens to four columns only at the `xl` breakpoint, and below that it switches columns with a segmented control. The interface is calm and family-friendly. It rejects the dashboard defaults the build replaced: tinted columns, an icon on every metadata field, and a filled accent button on every card.\n\nLight and dark mode are equal citizens. Dark mode follows iOS: a true-black ground, `#1c1c1e` cells and a brighter system orange with dark text. It is not an inverted light theme. The companion Expo app (`druckwunsch-mobile`) uses the same tint and semantic colour values.",
+    "keyCharacteristics": [
+      "Grouped inset lists (white cells on `#f2f2f7`) instead of free-floating cards",
+      "Inset hairline separators that start after the thumbnail, never full-bleed borders",
+      "One tint for action and live progress; status shown as system-colour dots with text",
+      "System font stack with negative tracking that tightens as size grows",
+      "A translucent, blurred sticky navigation bar that content scrolls under",
+      "Continuous radii from 7px (segments) to about 17px (cell groups)"
+    ],
+    "rules": [
+      {
+        "name": "The One Tint Rule",
+        "section": "colors",
+        "body": "The tint marks action and live progress only. Each view has at most one filled tint button. The next step inside a list row uses the 10% tinted button, and data, headers and columns never carry the tint."
+      },
+      {
+        "name": "The Dot-Plus-Word Rule",
+        "section": "colors",
+        "body": "Status is always an 8px system-colour dot followed by its German label in secondary-label text. Colour never carries the meaning alone, and status never becomes a filled pill or a tinted column."
+      },
+      {
+        "name": "The Grey Data Rule",
+        "section": "colors",
+        "body": "Chart bars use the neutral chart grey. A real filament colour may appear only as a 12px swatch dot beside its name."
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "section": "typography",
+        "body": "Every live or counted number uses tabular figures: progress percentages, remaining time, layers, temperatures, column counts and statistics. Numbers must not jitter when they update."
+      },
+      {
+        "name": "The Sentence-Case Rule",
+        "section": "typography",
+        "body": "Labels are written in German sentence case. There are no uppercase tracked labels and no eyebrows above titles; the large title stands alone."
+      },
+      {
+        "name": "The Tone-First Rule",
+        "section": "elevation",
+        "body": "Separate surfaces by background tone first, then a hairline, and only then a shadow. Nothing at rest gets more than the raised shadow."
+      },
+      {
+        "name": "The Inset Hairline Rule",
+        "section": "shapes",
+        "body": "Rows inside a group are divided by a 1px separator-colour line that begins where the text column begins, never under the leading thumbnail, and never above the first row."
+      }
+    ],
+    "dos": [
+      "**Do** build list views as cell groups: white (dark `#1c1c1e`) rounded groups on the grouped ground, with inset hairlines between rows.",
+      "**Do** keep the tint for action and live progress. Use one filled tint button per view and the 10% tinted variant for the next step in a row.",
+      "**Do** show status as an 8px system-colour dot plus its German label.",
+      "**Do** use tabular figures for every number that updates or is counted.",
+      "**Do** tighten tracking as type grows (-0.006em at body, -0.01em at titles, -0.022em at the large title).",
+      "**Do** design dark mode as its own iOS-style palette: a true-black ground, raised grey cells, and brighter system colours with dark text on the tint.",
+      "**Do** honour reduced motion. The build collapses all animation and transition durations."
+    ],
+    "donts": [
+      "**Don't** tint board columns or column headers. The status dot in the header is the only colour.",
+      "**Don't** put an icon on every metadata field. Join metadata as plain footnote text with \" · \".",
+      "**Don't** put a filled tint button on every row or card.",
+      "**Don't** colour chart bars with the tint or with status colours. Data stays neutral grey.",
+      "**Don't** draw full borders around cells or rows. Use tone, inset hairlines and the raised shadow.",
+      "**Don't** use uppercase tracked labels or eyebrows above titles."
+    ]
+  }
+}

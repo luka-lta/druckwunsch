@@ -2,7 +2,6 @@ import { BoxIcon, LogOutIcon, MonitorIcon, MoonIcon, SunIcon } from 'lucide-reac
 import { useTheme } from 'next-themes';
 import type { MeResponse } from '../../shared/api';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -24,23 +23,21 @@ export function AppHeader({ me, onLogout }: Props) {
   const { theme, setTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <BoxIcon className="size-4.5" />
-          </div>
-          <span className="font-semibold tracking-tight">Druckwunsch</span>
+    // Durchscheinende Leiste wie die Navigationsleiste in iOS: Inhalt scrollt sichtbar darunter durch
+    <header className="sticky top-0 z-20 border-b border-border/70 bg-(--material-bar) backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto flex h-13 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex items-center gap-2">
+          <BoxIcon className="size-5 text-primary" strokeWidth={2.25} aria-hidden />
+          <span className="text-[1.0625rem] font-semibold tracking-[-0.015em]">Druckwunsch</span>
         </div>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-9 gap-2 px-2">
+            <Button variant="ghost" className="h-9 gap-2 rounded-full pr-3 pl-1 text-foreground" aria-label="Konto und Darstellung">
               <Avatar className="size-7">
-                <AvatarFallback className="text-xs font-medium">{toInitials(me.name)}</AvatarFallback>
+                <AvatarFallback className="bg-accent text-xs font-semibold text-foreground">{toInitials(me.name)}</AvatarFallback>
               </Avatar>
-              <span className="hidden text-sm sm:inline">{me.name}</span>
-              {me.role === 'admin' && <Badge className="hidden sm:inline-flex">Admin</Badge>}
+              <span className="hidden text-sm font-medium sm:inline">{me.name}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
